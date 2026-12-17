@@ -1,6 +1,6 @@
 # RIC League
 
-**Romanian Internet Cafe League** — organizat de **Loolish Gaming**
+**Romanian Internet Cafe League** — organizat de **Loolish Media Group**
 
 > *"Every City. One Champion."*
 

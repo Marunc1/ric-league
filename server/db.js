@@ -137,7 +137,7 @@ db.exec(`
     title TEXT NOT NULL,
     content TEXT NOT NULL,
     image_url TEXT DEFAULT '',
-    author TEXT DEFAULT 'Loolish Gaming',
+    author TEXT DEFAULT 'Loolish Media Group',
     is_featured INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
@@ -195,7 +195,7 @@ if (!infoExists) {
   const insertInfo = db.prepare('INSERT INTO tournament_info (key, value) VALUES (?, ?)');
   insertInfo.run('name', 'RIC League');
   insertInfo.run('full_name', 'Romanian Internet Cafe League');
-  insertInfo.run('organizer', 'Loolish Gaming');
+  insertInfo.run('organizer', 'Loolish Media Group');
   insertInfo.run('motto', 'Every City. One Champion.');
   insertInfo.run('status', 'registration');
   insertInfo.run('season', '1');
@@ -203,5 +203,8 @@ if (!infoExists) {
   insertInfo.run('final_venue', 'RIC Arena Timișoara');
   insertInfo.run('max_teams_per_cafe', '3');
 }
+
+db.prepare("UPDATE tournament_info SET value = 'Loolish Media Group' WHERE key = 'organizer' AND lower(replace(trim(value), ' ', '')) = 'loolishgaming'").run();
+db.prepare("UPDATE news SET author = 'Loolish Media Group' WHERE lower(replace(trim(author), ' ', '')) = 'loolishgaming'").run();
 
 module.exports = db;

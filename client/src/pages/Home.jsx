@@ -42,7 +42,7 @@ export default function Home() {
           <span className="live-dot" aria-hidden="true" />
           {info?.status ? t('status.' + info.status) : t('common.loading')}
         </div>
-        <p className="eyebrow">{t('home.organized', { name: info?.organizer || 'Loolish Gaming' })}</p>
+        <p className="eyebrow">{t('home.organized', { name: info?.organizer || 'Loolish Media Group' })}</p>
         <h1 id="hero-title" className="hero-logo">
           <LogoStack />
         </h1>
@@ -111,7 +111,7 @@ export default function Home() {
           <div className="meta-list mt-sm">
             <div><span>{t('home.location')}</span> {info?.final_venue || 'RIC Arena Timișoara'}, {city}</div>
             <div><span>{t('home.season')}</span> {info?.season || '1'}</div>
-            <div><span>{t('home.organizer')}</span> {info?.organizer || 'Loolish Gaming'}</div>
+            <div><span>{t('home.organizer')}</span> {info?.organizer || 'Loolish Media Group'}</div>
           </div>
           <Link to="/finals" className="text-link" style={{ display: 'inline-block', marginTop: '1rem' }}>{t('common.learnMore')}</Link>
         </article>

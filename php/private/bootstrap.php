@@ -52,8 +52,57 @@ function ric_db() {
     static $pdo = null;
     if ($pdo === null) {
         $pdo = ric_pdo_from(ric_config());
+        ric_migrate($pdo);
     }
     return $pdo;
+}
+
+function ric_table_exists(PDO $pdo, $name) {
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
+    $stmt->execute(array($name));
+    return (int)$stmt->fetchColumn() > 0;
+}
+
+function ric_migrate(PDO $pdo) {
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    if (!ric_table_exists($pdo, 'tournament_info')) {
+        return;
+    }
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INT NOT NULL PRIMARY KEY,
+            applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $version = 1;
+    $seen = $pdo->prepare('SELECT version FROM schema_migrations WHERE version = ?');
+    $seen->execute(array($version));
+    if ($seen->fetch()) {
+        return;
+    }
+    $organizer = 'Loolish Media Group';
+    $old = "LOWER(REPLACE(TRIM(%s), ' ', '')) = 'loolishgaming'";
+    $info = $pdo->prepare('UPDATE tournament_info SET value = ? WHERE `key` = \'organizer\' AND ' . sprintf($old, 'value'));
+    $info->execute(array($organizer));
+    if (ric_table_exists($pdo, 'news')) {
+        $news = $pdo->prepare('UPDATE news SET author = ? WHERE ' . sprintf($old, 'author'));
+        $news->execute(array($organizer));
+        try {
+            $pdo->exec("ALTER TABLE news MODIFY author VARCHAR(190) NOT NULL DEFAULT 'Loolish Media Group'");
+        } catch (Exception $e) {
+            error_log('RIC migration: news author default was not changed: ' . $e->getMessage());
+        }
+    }
+    try {
+        $mark = $pdo->prepare('INSERT INTO schema_migrations (version) VALUES (?)');
+        $mark->execute(array($version));
+    } catch (Exception $e) {
+        error_log('RIC migration: version already recorded: ' . $e->getMessage());
+    }
 }
 
 function ric_all($sql, $params = array()) {

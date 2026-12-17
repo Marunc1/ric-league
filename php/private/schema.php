@@ -138,7 +138,7 @@ function ric_schema_statements() {
             title VARCHAR(255) NOT NULL,
             content MEDIUMTEXT NOT NULL,
             image_url VARCHAR(512) NOT NULL DEFAULT '',
-            author VARCHAR(190) NOT NULL DEFAULT 'Loolish Gaming',
+            author VARCHAR(190) NOT NULL DEFAULT 'Loolish Media Group',
             is_featured TINYINT NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ) $engine",
@@ -174,6 +174,11 @@ function ric_schema_statements() {
             `key` VARCHAR(64) NOT NULL PRIMARY KEY,
             value TEXT NULL
         ) $engine",
+
+        "CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INT NOT NULL PRIMARY KEY,
+            applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) $engine",
     );
 }
 
@@ -198,7 +203,7 @@ function ric_seed(PDO $pdo, $adminUser, $adminPass) {
         $rows = array(
             'name' => 'RIC League',
             'full_name' => 'Romanian Internet Cafe League',
-            'organizer' => 'Loolish Gaming',
+            'organizer' => 'Loolish Media Group',
             'motto' => 'Every City. One Champion.',
             'status' => 'registration',
             'season' => '1',

@@ -8,6 +8,7 @@ export default function CookiePolicy() {
         <p className="eyebrow">{t('policy.eyebrow')}</p>
         <h1 className="page-title">{t('policy.title')}</h1>
         <p className="page-subtitle">{t('policy.intro')}</p>
+        <p className="page-subtitle">{t('policy.operator')}</p>
       </header>
       <article className="card card-pad-lg policy">
         <h2>{t('policy.h1')}</h2>
