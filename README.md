@@ -60,7 +60,7 @@ Colors, fonts, spacing, radii, and motion live in one file: [`client/src/theme.c
 
 Change those variables to rebrand the interface and the inline logo. Component classes (buttons, cards, tables, nav) are in [`client/src/index.css`](client/src/index.css) and read the same tokens. Tailwind color utilities such as `bg-ric-gold` map to the same channels in `client/tailwind.config.js`.
 
-The mark itself is an SVG monogram in `client/src/components/Logo.jsx` (header lockup, footer, home hero). `client/public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, and `og-image.png` use the same geometry and the hex values from `theme.css`.
+The mark is a flat SVG in `client/src/components/Logo.jsx`: gold hexagon, thin cyan inner line, light letters on the dark site, and a `light` variant with navy letters. `client/public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, and `og-image.png` use that flat mark on white.
 
 ## Instalare
 

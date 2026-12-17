@@ -207,6 +207,8 @@ a { color: inherit; }
   line-height: 1;
 }
 
+.logo-on-light .logo-word { color: var(--color-bg); }
+
 .logo-word-hero {
   font-size: clamp(1.7rem, 5vw, 2.8rem);
   letter-spacing: 0.24em;
