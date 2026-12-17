@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { margin: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #010A13; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0A1428; }
+::-webkit-scrollbar-thumb { background: #1E282D; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #C89B3C; }
+
+@keyframes pulse-gold { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,155,60,0.4); } 50% { box-shadow: 0 0 20px 4px rgba(200,155,60,0.2); } }
+.animate-pulse-gold { animation: pulse-gold 2s infinite; }
+
+@keyframes slide-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.animate-slide-up { animation: slide-up 0.5s ease-out; }
