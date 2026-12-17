@@ -33,7 +33,6 @@ export default function Footer() {
           <h2>{t('footer.account')}</h2>
           <Link to="/cafe/login">{t('nav.cafeLogin')}</Link>
           <Link to="/cafe/register">{t('auth.register')}</Link>
-          <Link to="/admin/login">{t('nav.admin')}</Link>
           <Link to="/cookies">{t('footer.cookies')}</Link>
         </nav>
       </div>

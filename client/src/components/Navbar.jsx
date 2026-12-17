@@ -74,10 +74,7 @@ export default function Navbar() {
               <button type="button" className="btn btn-ghost btn-sm btn-danger" onClick={logout}>{t('nav.logout')}</button>
             </>
           ) : (
-            <>
-              <NavLink to="/cafe/login" className="btn btn-secondary btn-sm">{t('nav.cafeLogin')}</NavLink>
-              <NavLink to="/admin/login" className="btn btn-ghost btn-sm hide-narrow">{t('nav.admin')}</NavLink>
-            </>
+            <NavLink to="/cafe/login" className="btn btn-secondary btn-sm">{t('nav.cafeLogin')}</NavLink>
           )}
           <button
             type="button"
@@ -95,7 +92,6 @@ export default function Navbar() {
         <nav id="mobile-nav" className="mobile-nav" aria-label={t('nav.mobile')}>
           <LangSwitch />
           {links(() => setOpen(false))}
-          {!auth && <NavLink to="/admin/login" className="nav-link" onClick={() => setOpen(false)}>{t('nav.admin')}</NavLink>}
         </nav>
       )}
     </header>
