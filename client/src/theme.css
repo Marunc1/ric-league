@@ -1,0 +1,116 @@
+/*
+  RIC League theme
+  =================
+  This file is the rebrand surface. Change the tokens in :root and the
+  whole site follows: Tailwind color utilities (bg-ric-*, text-ric-*),
+  spacing utilities (p-4, gap-6, …), and the component classes in index.css.
+
+  Palette, type, spacing, radii, and motion all live here.
+*/
+
+:root {
+  /* --- Color channels (space-separated RGB so Tailwind opacity modifiers work) --- */
+  --bg-rgb: 7 11 18;
+  --raised-rgb: 14 21 34;
+  --surface-rgb: 18 26 42;
+  --surface-2-rgb: 28 40 64;
+  --border-rgb: 44 58 84;
+  --border-strong-rgb: 68 85 116;
+
+  --gold-rgb: 240 193 75;
+  --gold-deep-rgb: 201 150 46;
+  --gold-soft-rgb: 248 227 168;
+  --cyan-rgb: 122 215 255;
+  --cyan-deep-rgb: 26 166 201;
+  --violet-rgb: 196 181 253;
+  --accent-rgb: 139 108 255;
+
+  --text-rgb: 245 247 251;
+  --text-secondary-rgb: 213 222 234;
+  --muted-rgb: 169 183 204;
+
+  --win-rgb: 94 224 160;
+  --loss-rgb: 255 139 152;
+  --live-rgb: 255 92 122;
+  --warn-rgb: 245 196 81;
+
+  --ink-rgb: 28 20 6;
+
+  --region-nord-rgb: 122 215 255;
+  --region-sud-rgb: 255 139 152;
+  --region-est-rgb: 94 224 160;
+  --region-vest-rgb: 196 181 253;
+
+  /* --- Semantic colors --- */
+  --color-bg: rgb(var(--bg-rgb));
+  --color-bg-raised: rgb(var(--raised-rgb));
+  --color-surface: rgb(var(--surface-rgb));
+  --color-surface-2: rgb(var(--surface-2-rgb));
+  --color-border: rgb(var(--border-rgb));
+  --color-border-strong: rgb(var(--border-strong-rgb));
+
+  --color-gold: rgb(var(--gold-rgb));
+  --color-gold-deep: rgb(var(--gold-deep-rgb));
+  --color-gold-soft: rgb(var(--gold-soft-rgb));
+  --color-cyan: rgb(var(--cyan-rgb));
+  --color-cyan-deep: rgb(var(--cyan-deep-rgb));
+  --color-violet: rgb(var(--violet-rgb));
+  --color-accent: rgb(var(--accent-rgb));
+
+  --color-text: rgb(var(--text-rgb));
+  --color-text-secondary: rgb(var(--text-secondary-rgb));
+  --color-text-muted: rgb(var(--muted-rgb));
+
+  --color-win: rgb(var(--win-rgb));
+  --color-loss: rgb(var(--loss-rgb));
+  --color-live: rgb(var(--live-rgb));
+  --color-warn: rgb(var(--warn-rgb));
+  --color-ink: rgb(var(--ink-rgb));
+
+  --color-region-nord: rgb(var(--region-nord-rgb));
+  --color-region-sud: rgb(var(--region-sud-rgb));
+  --color-region-est: rgb(var(--region-est-rgb));
+  --color-region-vest: rgb(var(--region-vest-rgb));
+
+  /* --- Type --- */
+  --font-display: "Rajdhani", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+
+  /* --- Spacing (4px ramp). Tailwind p-*, m-*, gap-* for these steps read these vars. --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* --- Shape --- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.35rem;
+  --radius-pill: 999px;
+
+  /* --- Layout --- */
+  --header-height: 4.25rem;
+  --content-max: 76rem;
+  --page-pad: 1.25rem;
+
+  /* --- Motion --- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 180ms;
+
+  /* --- Elevation --- */
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-gold: 0 10px 30px rgba(240, 193, 75, 0.12);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: 2rem;
+  }
+}

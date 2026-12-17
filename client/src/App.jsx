@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { createContext, useContext, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import Home from './pages/Home';
 import News from './pages/News';
 import Schedule from './pages/Schedule';
@@ -37,9 +38,10 @@ export default function App() {
 
   return (
     <AuthContext.Provider value={{ auth, login, logout }}>
-      <div className="min-h-screen bg-ric-bg">
+      <div className="site">
+        <a className="skip-link" href="#main">Sari la continut</a>
         <Navbar />
-        <main className="max-w-7xl mx-auto px-4 py-6">
+        <main id="main" className="site-main">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/news" element={<News />} />
@@ -62,6 +64,7 @@ export default function App() {
             <Route path="/admin" element={<AdminDashboard />} />
           </Routes>
         </main>
+        <Footer />
       </div>
     </AuthContext.Provider>
   );

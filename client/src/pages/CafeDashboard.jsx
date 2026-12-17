@@ -39,63 +39,100 @@ export default function CafeDashboard() {
   if (!auth || auth.role !== 'cafe') return null;
 
   const statusBadge = (s) => {
-    const c = { pending: 'bg-yellow-500/20 text-yellow-400', approved: 'bg-green-500/20 text-green-400', rejected: 'bg-red-500/20 text-red-400' };
-    return <span className={`text-[10px] px-2 py-0.5 rounded-full ${c[s] || c.pending}`}>{s}</span>;
+    const c = { pending: 'badge-warn', approved: 'badge-win', rejected: 'badge-loss' };
+    return <span className={`badge ${c[s] || c.pending}`}>{s}</span>;
   };
 
   return (
-    <div className="animate-slide-up">
-      <div className="flex items-center justify-between mb-6">
-        <div><h1 className="text-2xl font-bold">{auth.cafe.name}</h1><p className="text-sm text-gray-500">{auth.cafe.city}</p></div>
-        {info?.status === 'registration' && <button onClick={() => setShowNewTeam(true)} className="px-4 py-2 bg-gradient-to-r from-ric-gold to-ric-darkGold text-black font-bold rounded-lg text-sm">+ New Team</button>}
+    <div className="rise">
+      <div className="page-actions">
+        <div>
+          <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', textTransform: 'uppercase' }}>{auth.cafe.name}</h1>
+          <p className="secondary">{auth.cafe.city}</p>
+        </div>
+        {info?.status === 'registration' && (
+          <button type="button" onClick={() => setShowNewTeam(true)} className="btn btn-primary btn-sm">+ New Team</button>
+        )}
       </div>
-      {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg p-3 mb-4">{error}</div>}
+      {error && <div className="alert alert-error" role="alert">{error}</div>}
 
       {showNewTeam && (
-        <div className="bg-ric-card border border-ric-gold/50 rounded-xl p-6 mb-6">
-          <h2 className="text-lg font-bold mb-4 text-ric-gold">New Team</h2>
-          <form onSubmit={createTeam} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div><label className="block text-xs text-gray-400 mb-1">Team Name *</label><input type="text" value={newTeam.name} onChange={e => setNewTeam(p => ({ ...p, name: e.target.value }))} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" required /></div>
-              <div><label className="block text-xs text-gray-400 mb-1">Captain *</label><input type="text" value={newTeam.captainName} onChange={e => setNewTeam(p => ({ ...p, captainName: e.target.value }))} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" required /></div>
+        <section className="card card-pad-lg" style={{ marginBottom: '1.25rem', borderColor: 'rgb(var(--gold-rgb) / 0.5)' }}>
+          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase', marginBottom: '1rem' }}>New Team</h2>
+          <form onSubmit={createTeam} className="form-grid">
+            <div className="form-row cols-2">
+              <div className="field">
+                <label className="field-label" htmlFor="team-name">Team Name *</label>
+                <input id="team-name" type="text" value={newTeam.name} onChange={e => setNewTeam(p => ({ ...p, name: e.target.value }))} className="input" required />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="captain-name">Captain *</label>
+                <input id="captain-name" type="text" value={newTeam.captainName} onChange={e => setNewTeam(p => ({ ...p, captainName: e.target.value }))} className="input" required />
+              </div>
             </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div><label className="block text-xs text-gray-400 mb-1">Captain Email *</label><input type="email" value={newTeam.captainEmail} onChange={e => setNewTeam(p => ({ ...p, captainEmail: e.target.value }))} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" required /></div>
-              <div><label className="block text-xs text-gray-400 mb-1">Coach</label><input type="text" value={newTeam.coachName} onChange={e => setNewTeam(p => ({ ...p, coachName: e.target.value }))} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" /></div>
-              <div><label className="block text-xs text-gray-400 mb-1">Coach Email</label><input type="email" value={newTeam.coachEmail} onChange={e => setNewTeam(p => ({ ...p, coachEmail: e.target.value }))} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" /></div>
+            <div className="form-row cols-3">
+              <div className="field">
+                <label className="field-label" htmlFor="captain-email">Captain Email *</label>
+                <input id="captain-email" type="email" value={newTeam.captainEmail} onChange={e => setNewTeam(p => ({ ...p, captainEmail: e.target.value }))} className="input" required />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="coach-name">Coach</label>
+                <input id="coach-name" type="text" value={newTeam.coachName} onChange={e => setNewTeam(p => ({ ...p, coachName: e.target.value }))} className="input" />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="coach-email">Coach Email</label>
+                <input id="coach-email" type="email" value={newTeam.coachEmail} onChange={e => setNewTeam(p => ({ ...p, coachEmail: e.target.value }))} className="input" />
+              </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2"><span className="text-xs text-gray-400">Roster ({players.length}/7)</span><button type="button" onClick={addPlayerForm} className="text-xs text-ric-gold hover:underline">+ Add Player</button></div>
+              <div className="roster-link" style={{ marginBottom: '0.6rem' }}>
+                <span className="field-label">Roster ({players.length}/7)</span>
+                <button type="button" onClick={addPlayerForm} className="text-link">+ Add Player</button>
+              </div>
               {players.map((p, i) => (
-                <div key={i} className="flex gap-2 items-center mb-2">
-                  <input type="text" placeholder="Summoner Name" value={p.summonerName} onChange={e => updatePlayer(i, 'summonerName', e.target.value)} className="flex-1 bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" />
-                  <input type="text" placeholder="Riot ID" value={p.riotId} onChange={e => updatePlayer(i, 'riotId', e.target.value)} className="w-32 bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" />
-                  <select value={p.role} onChange={e => updatePlayer(i, 'role', e.target.value)} className="bg-ric-bg border border-ric-border rounded-lg px-2 py-2 text-white text-sm">
+                <div key={i} className="roster-row">
+                  <label className="sr-only" htmlFor={`summoner-${i}`}>Summoner name</label>
+                  <input id={`summoner-${i}`} type="text" placeholder="Summoner Name" value={p.summonerName} onChange={e => updatePlayer(i, 'summonerName', e.target.value)} className="input" />
+                  <label className="sr-only" htmlFor={`riot-${i}`}>Riot ID</label>
+                  <input id={`riot-${i}`} type="text" placeholder="Riot ID" value={p.riotId} onChange={e => updatePlayer(i, 'riotId', e.target.value)} className="input" />
+                  <label className="sr-only" htmlFor={`role-${i}`}>Role</label>
+                  <select id={`role-${i}`} value={p.role} onChange={e => updatePlayer(i, 'role', e.target.value)} className="input select">
                     {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                   </select>
-                  <select value={p.rank} onChange={e => updatePlayer(i, 'rank', e.target.value)} className="bg-ric-bg border border-ric-border rounded-lg px-2 py-2 text-white text-sm">
+                  <label className="sr-only" htmlFor={`rank-${i}`}>Rank</label>
+                  <select id={`rank-${i}`} value={p.rank} onChange={e => updatePlayer(i, 'rank', e.target.value)} className="input select">
                     {RANKS.map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
-                  <button type="button" onClick={() => removePlayer(i)} className="text-red-400 hover:text-red-300 text-sm">x</button>
+                  <button type="button" onClick={() => removePlayer(i)} className="btn btn-ghost btn-sm btn-danger" aria-label={`Remove player ${i + 1}`}>Remove</button>
                 </div>
               ))}
             </div>
-            <div className="flex gap-3">
-              <button type="submit" className="px-6 py-2 bg-gradient-to-r from-ric-gold to-ric-darkGold text-black font-bold rounded-lg text-sm">Create Team</button>
-              <button type="button" onClick={() => { setShowNewTeam(false); setPlayers([]); }} className="px-6 py-2 border border-ric-border text-gray-400 rounded-lg text-sm">Cancel</button>
+            <div className="inline-actions">
+              <button type="submit" className="btn btn-primary btn-sm">Create Team</button>
+              <button type="button" onClick={() => { setShowNewTeam(false); setPlayers([]); }} className="btn btn-secondary btn-sm">Cancel</button>
             </div>
           </form>
-        </div>
+        </section>
       )}
 
-      <div className="space-y-3">
-        {teams.length === 0 && <div className="bg-ric-card border border-ric-border rounded-xl p-8 text-center text-gray-500">No teams yet.</div>}
+      <div className="stack">
+        {teams.length === 0 && <div className="card empty">No teams yet.</div>}
         {teams.map(t => (
-          <div key={t.id} className="bg-ric-card border border-ric-border rounded-xl p-4 flex items-center justify-between">
-            <div><span className="font-bold">{t.name}</span> {statusBadge(t.status)}<div className="text-xs text-gray-500">Captain: {t.captain_name} • {t.city}</div></div>
-            <div className="flex gap-4 text-xs"><span className="text-green-400">{t.wins}W</span><span className="text-red-400">{t.losses}L</span><span className="text-gray-500">{t.points}pts</span></div>
-          </div>
+          <article key={t.id} className="card card-pad roster-link">
+            <div>
+              <div className="inline-actions">
+                <strong>{t.name}</strong>
+                {statusBadge(t.status)}
+              </div>
+              <p className="sub" style={{ marginTop: '0.25rem' }}>Captain: {t.captain_name} · {t.city}</p>
+            </div>
+            <div className="record">
+              <span className="win">{t.wins}W</span>
+              <span className="loss">{t.losses}L</span>
+              <span className="muted">{t.points} pts</span>
+            </div>
+          </article>
         ))}
       </div>
     </div>

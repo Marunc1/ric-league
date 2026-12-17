@@ -15,35 +15,36 @@ export default function Teams() {
   );
 
   return (
-    <div className="animate-slide-up">
-      <div className="text-center mb-6">
-        <h1 className="text-3xl font-black text-ric-gold mb-2">Teams</h1>
-        <p className="text-gray-500">{teams.length} registered teams</p>
+    <div className="rise">
+      <header className="page-header">
+        <p className="eyebrow">{teams.length} registered teams</p>
+        <h1 className="page-title">Teams</h1>
+        <p className="page-subtitle">Approved rosters competing for a regional spot.</p>
+      </header>
+      <div className="toolbar">
+        <label className="sr-only" htmlFor="team-search">Search teams</label>
+        <input id="team-search" type="search" placeholder="Search teams..." value={search} onChange={e => setSearch(e.target.value)} className="input search-input" />
       </div>
-      <input type="text" placeholder="Search teams..." value={search} onChange={e => setSearch(e.target.value)}
-        className="w-full max-w-md mx-auto block mb-6 bg-ric-card border border-ric-border rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-ric-gold" />
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="panel-grid cols-3-lg cols-2">
         {filtered.map(t => (
-          <Link key={t.id} to={`/teams/${t.slug}`} className="bg-ric-card border border-ric-border rounded-xl p-5 hover:border-ric-gold/50 transition block">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-ric-gold/20 to-ric-blue/20 flex items-center justify-center font-bold text-ric-gold text-xs">
-                {t.name.slice(0, 2).toUpperCase()}
-              </div>
+          <Link key={t.id} to={`/teams/${t.slug}`} className="card card-pad card-interactive">
+            <div className="identity">
+              <span className="mono" aria-hidden="true">{t.name.slice(0, 2).toUpperCase()}</span>
               <div>
-                <div className="font-bold">{t.name}</div>
-                <div className="text-xs text-gray-500">{t.city}</div>
+                <h2 style={{ fontSize: '1.15rem', textTransform: 'none' }}>{t.name}</h2>
+                <p className="muted" style={{ fontSize: '0.9rem' }}>{t.city}</p>
               </div>
             </div>
-            <div className="text-xs text-gray-500">Cafe: {t.cafe_name}</div>
-            <div className="flex gap-4 mt-3 text-xs">
-              <span className="text-green-400">{t.wins}W</span>
-              <span className="text-red-400">{t.losses}L</span>
-              <span className="text-gray-500">{t.points}pts</span>
+            <p className="secondary" style={{ marginTop: '0.75rem', fontSize: '0.92rem' }}>Cafe: {t.cafe_name}</p>
+            <div className="record mt-sm">
+              <span className="win">{t.wins}W</span>
+              <span className="loss">{t.losses}L</span>
+              <span className="gold">{t.points} pts</span>
             </div>
           </Link>
         ))}
       </div>
-      {filtered.length === 0 && <div className="bg-ric-card border border-ric-border rounded-xl p-12 text-center text-gray-500">No teams found.</div>}
+      {filtered.length === 0 && <div className="card empty">No teams found.</div>}
     </div>
   );
 }

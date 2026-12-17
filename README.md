@@ -46,6 +46,20 @@ lol-tournament/
 └── package.json
 ```
 
+## Theme
+
+Colors, fonts, spacing, radii, and motion live in one file: [`client/src/theme.css`](client/src/theme.css).
+
+| Token | Role |
+|-------|------|
+| `--color-bg`, `--color-surface`, `--color-border` | Canvas, cards, lines |
+| `--color-gold`, `--color-cyan`, `--color-violet` | Championship gold, rift cyan, accent violet |
+| `--font-display` | Rajdhani — headings and scores |
+| `--font-body` | Manrope — interface and body copy |
+| `--space-*` | Spacing ramp (also wired into Tailwind `p-*` / `gap-*`) |
+
+Change those variables to rebrand. Component classes (buttons, cards, tables, nav) are in [`client/src/index.css`](client/src/index.css) and read the same tokens. Tailwind color utilities such as `bg-ric-gold` map to the same channels in `client/tailwind.config.js`.
+
 ## Instalare
 
 ```bash

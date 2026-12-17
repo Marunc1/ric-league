@@ -3,13 +3,6 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { CITY_REGION_MAP } from '../cityRegions';
 
-const REGION_COLORS = {
-  Nord: 'from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400',
-  Sud: 'from-red-500/20 to-red-600/10 border-red-500/30 text-red-400',
-  Est: 'from-green-500/20 to-green-600/10 border-green-500/30 text-green-400',
-  Vest: 'from-purple-500/20 to-purple-600/10 border-purple-500/30 text-purple-400',
-};
-
 export default function Cities() {
   const [regions, setRegions] = useState([]);
   const [cafes, setCafes] = useState([]);
@@ -22,65 +15,60 @@ export default function Cities() {
   const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   return (
-    <div className="animate-slide-up">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-black text-ric-gold mb-2">Cities</h1>
-        <p className="text-gray-500 italic">"Every City. One Champion."</p>
-        <p className="text-xs text-gray-600 mt-2">Top 2 teams from each region advance to the RIC League Finals</p>
-      </div>
+    <div className="rise">
+      <header className="page-header">
+        <p className="eyebrow">Four regions</p>
+        <h1 className="page-title">Cities</h1>
+        <p className="page-subtitle">&ldquo;Every City. One Champion.&rdquo; Top 2 teams from each region advance to the RIC League Finals.</p>
+      </header>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="panel-grid cols-2">
         {regions.map(r => {
           const cities = CITY_REGION_MAP[r.name] || JSON.parse(r.cities);
           const regionCafes = cafes.filter(c => c.region_id === r.id);
-          const regionColor = REGION_COLORS[r.name] || '';
           return (
-            <div key={r.id} className={`bg-gradient-to-br ${regionColor} border rounded-xl p-5`}>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-black text-xl">{r.name}</h3>
-                <span className="text-xs bg-black/20 px-3 py-1 rounded-full font-bold">
-                  {regionCafes.length} cafe{regionCafes.length !== 1 ? 's' : ''}
-                </span>
+            <article key={r.id} className="card card-pad-lg region-card" data-region={r.name}>
+              <div className="region-head">
+                <h2>{r.name}</h2>
+                <span className="badge badge-muted">{regionCafes.length} cafe{regionCafes.length !== 1 ? 's' : ''}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <ul className="city-grid">
                 {cities.map(city => {
                   const count = regionCafes.filter(c => norm(c.city) === norm(city)).length;
                   return (
-                    <div key={city} className="flex items-center justify-between bg-black/20 rounded-lg px-3 py-2">
-                      <span className="text-sm">{city}</span>
+                    <li key={city}>
+                      <span>{city}</span>
                       {count > 0 ? (
-                        <span className="text-xs font-bold">{count} cafe{count !== 1 ? 's' : ''}</span>
+                        <small>{count} cafe{count !== 1 ? 's' : ''}</small>
                       ) : (
-                        <span className="text-xs text-gray-500">-</span>
+                        <small>—</small>
                       )}
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
-            </div>
+              </ul>
+            </article>
           );
         })}
       </div>
 
-      <div className="mt-8 bg-ric-card border border-ric-border rounded-xl p-6">
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="text-center">
-            <div className="text-4xl font-black text-ric-gold mb-2">8</div>
-            <div className="text-sm text-gray-400">Teams advance to Finals</div>
-            <div className="text-xs text-gray-500">(2 per region)</div>
+      <section className="card" style={{ marginTop: '1.5rem' }}>
+        <div className="stat-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="stat stat-gold">
+            <div className="stat-value">8</div>
+            <div className="stat-label">Teams advance to Finals</div>
+            <p className="muted" style={{ marginTop: '0.25rem', fontSize: '0.85rem' }}>2 per region</p>
           </div>
-          <div className="text-center">
-            <div className="text-4xl font-black text-ric-blue mb-2">1</div>
-            <div className="text-sm text-gray-400">Champion crowned at Finals</div>
-            <div className="text-xs text-gray-500">Timișoara</div>
+          <div className="stat stat-cyan">
+            <div className="stat-value">1</div>
+            <div className="stat-label">Champion crowned at Finals</div>
+            <p className="muted" style={{ marginTop: '0.25rem', fontSize: '0.85rem' }}>Timișoara</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-6 text-center">
-        <Link to="/cafe/register" className="inline-block px-8 py-3 bg-gradient-to-r from-ric-gold to-ric-darkGold text-black font-bold rounded-lg hover:opacity-90 transition">
-          Register Your Cafe
-        </Link>
+      <div className="center mt-md">
+        <Link to="/cafe/register" className="btn btn-primary">Register Your Cafe</Link>
       </div>
     </div>
   );

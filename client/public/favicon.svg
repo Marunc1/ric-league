@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#C89B3C"/>
-      <stop offset="100%" style="stop-color:#0A97B0"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="12" fill="#010A13"/>
-  <text x="32" y="38" text-anchor="middle" fill="url(#g)" font-size="22" font-weight="900" font-family="sans-serif">RIC</text>
-  <text x="32" y="54" text-anchor="middle" fill="#666" font-size="8" font-weight="600" font-family="sans-serif">LEAGUE</text>
+  <rect width="64" height="64" rx="14" fill="#070B12"/>
+  <path d="M32 6 L54 18.5 V45.5 L32 58 L10 45.5 V18.5 Z" fill="none" stroke="#F0C14B" stroke-width="2.4"/>
+  <path d="M32 12 L48 21 V43 L32 52 L16 43 V21 Z" fill="#121A2A"/>
+  <text x="32" y="38" text-anchor="middle" fill="#F0C14B" font-size="16" font-weight="700" font-family="Arial Narrow, Arial, sans-serif">RIC</text>
 </svg>

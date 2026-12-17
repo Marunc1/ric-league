@@ -18,16 +18,24 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-12 animate-slide-up">
-      <div className="bg-ric-card border border-ric-border rounded-xl p-8">
-        <h1 className="text-2xl font-bold text-center mb-6 text-ric-gold">Admin Login</h1>
-        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg p-3 mb-4">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div><label className="block text-sm text-gray-400 mb-1">Username</label><input type="text" value={username} onChange={e => setUsername(e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-ric-gold" required /></div>
-          <div><label className="block text-sm text-gray-400 mb-1">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-ric-gold" required /></div>
-          <button type="submit" disabled={loading} className="w-full py-3 bg-gradient-to-r from-ric-gold to-ric-darkGold text-black font-bold rounded-lg hover:opacity-90 transition disabled:opacity-50">{loading ? 'Connecting...' : 'Admin Login'}</button>
+    <div className="auth-shell rise">
+      <div className="card card-pad-lg">
+        <p className="eyebrow center">Operations</p>
+        <h1 className="gold">Admin Login</h1>
+        <p className="auth-lead">Stages, scores, news, and tournament settings.</p>
+        {error && <div className="alert alert-error" role="alert">{error}</div>}
+        <form onSubmit={handleSubmit} className="form-grid">
+          <div className="field">
+            <label className="field-label" htmlFor="admin-user">Username</label>
+            <input id="admin-user" type="text" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} className="input" required />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="admin-password">Password</label>
+            <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className="input" required />
+          </div>
+          <button type="submit" disabled={loading} className="btn btn-primary">{loading ? 'Connecting...' : 'Admin Login'}</button>
         </form>
-        <p className="text-center text-xs text-gray-600 mt-4">Default: admin / admin123</p>
+        <p className="center muted mt-md" style={{ fontSize: '0.85rem' }}>Default: admin / admin123</p>
       </div>
     </div>
   );

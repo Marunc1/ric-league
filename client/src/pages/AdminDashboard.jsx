@@ -59,162 +59,217 @@ export default function AdminDashboard() {
   const tabs = ['overview', 'cafes', 'teams', 'players', 'stages', 'matches', 'news', 'settings'];
 
   return (
-    <div className="animate-slide-up">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-ric-gold">Admin Dashboard</h1>
-        <button onClick={loadAll} className="px-4 py-2 bg-ric-card border border-ric-border rounded-lg text-xs hover:border-ric-gold transition">Refresh</button>
+    <div className="rise">
+      <div className="page-actions">
+        <div>
+          <p className="eyebrow">Operations</p>
+          <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', textTransform: 'uppercase' }} className="gold">Admin Dashboard</h1>
+        </div>
+        <button type="button" onClick={loadAll} className="btn btn-secondary btn-sm">Refresh</button>
       </div>
-      {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg p-3 mb-4">{error}</div>}
+      {error && <div className="alert alert-error" role="alert">{error}</div>}
 
-      <div className="flex gap-1 mb-6 overflow-x-auto pb-2">
+      <div className="tab-bar" role="tablist" aria-label="Admin sections">
         {tabs.map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition capitalize ${tab === t ? 'bg-ric-gold text-black' : 'bg-ric-card border border-ric-border text-gray-400 hover:text-white'}`}>{t}</button>
+          <button key={t} type="button" role="tab" id={`tab-${t}`} aria-selected={tab === t} aria-controls={`panel-${t}`} onClick={() => setTab(t)} className="tab">{t}</button>
         ))}
       </div>
 
-      {tab === 'overview' && stats && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
-            {[
-              { l: 'Cities', v: stats.cities, c: 'text-ric-blue' }, { l: 'Cafes', v: stats.cafes, c: 'text-ric-gold' },
-              { l: 'Teams', v: stats.teams, c: 'text-green-400' }, { l: 'Players', v: stats.players, c: 'text-purple-400' },
-              { l: 'Matches', v: stats.matches, c: 'text-white' }, { l: 'Live', v: stats.liveMatches, c: 'text-red-400' },
-            ].map(s => <div key={s.l} className="bg-ric-card border border-ric-border rounded-xl p-3 text-center"><div className={`text-2xl font-black ${s.c}`}>{s.v}</div><div className="text-[10px] text-gray-500">{s.l}</div></div>)}
-          </div>
-          <div className="bg-ric-card border border-ric-border rounded-xl p-4">
-            <h3 className="font-bold mb-3 text-sm">Pending Teams</h3>
-            {teams.filter(t => t.status === 'pending').length === 0 && <p className="text-xs text-gray-500">None</p>}
-            {teams.filter(t => t.status === 'pending').map(t => (
-              <div key={t.id} className="flex items-center justify-between py-2 border-b border-ric-border last:border-0">
-                <span className="text-sm">{t.name} <span className="text-xs text-gray-500">({t.cafe_name})</span></span>
-                <div className="flex gap-2">
-                  <button onClick={() => approve(t.id)} className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">Approve</button>
-                  <button onClick={() => reject(t.id)} className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">Reject</button>
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'overview' && stats && (
+          <div className="stack-lg">
+            <section className="card stat-grid cols-6">
+              {[
+                { l: 'Cities', v: stats.cities, tone: 'cyan' }, { l: 'Cafes', v: stats.cafes, tone: 'gold' },
+                { l: 'Teams', v: stats.teams, tone: 'win' }, { l: 'Players', v: stats.players, tone: 'violet' },
+                { l: 'Matches', v: stats.matches, tone: '' }, { l: 'Live', v: stats.liveMatches, tone: 'live' },
+              ].map(s => (
+                <div key={s.l} className={`stat stat-${s.tone}`}>
+                  <div className="stat-value">{s.v}</div>
+                  <div className="stat-label">{s.l}</div>
                 </div>
-              </div>
+              ))}
+            </section>
+            <section className="card card-pad-lg">
+              <h2 style={{ fontSize: '1.2rem', textTransform: 'uppercase', marginBottom: '0.75rem' }}>Pending Teams</h2>
+              {teams.filter(t => t.status === 'pending').length === 0 && <p className="secondary">None</p>}
+              {teams.filter(t => t.status === 'pending').map(t => (
+                <div key={t.id} className="roster-link" style={{ padding: '0.7rem 0', borderBottom: '1px solid var(--color-border)' }}>
+                  <span>{t.name} <span className="muted">({t.cafe_name})</span></span>
+                  <div className="inline-actions">
+                    <button type="button" onClick={() => approve(t.id)} className="btn btn-sm" style={{ background: 'rgb(var(--win-rgb) / 0.16)', color: 'var(--color-win)' }}>Approve</button>
+                    <button type="button" onClick={() => reject(t.id)} className="btn btn-sm" style={{ background: 'rgb(var(--loss-rgb) / 0.16)', color: 'var(--color-loss)' }}>Reject</button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          </div>
+        )}
+
+        {tab === 'cafes' && (
+          <div className="stack">
+            {cafes.map(c => (
+              <article key={c.id} className="card card-pad roster-link">
+                <div><strong>{c.name}</strong> <span className="muted">{c.city}</span></div>
+                <div className="inline-actions">
+                  <span className={c.is_active ? 'win' : 'loss'}>{c.is_active ? 'Active' : 'Inactive'}</span>
+                  <button type="button" onClick={() => toggleCafe(c.id)} className="btn btn-secondary btn-sm">{c.is_active ? 'Disable' : 'Enable'}</button>
+                </div>
+              </article>
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      {tab === 'cafes' && (
-        <div className="space-y-2">{cafes.map(c => (
-          <div key={c.id} className="bg-ric-card border border-ric-border rounded-xl p-4 flex items-center justify-between">
-            <div><span className="font-bold">{c.name}</span><span className="text-xs text-gray-500 ml-2">{c.city}</span></div>
-            <div className="flex items-center gap-3">
-              <span className={`text-xs ${c.is_active ? 'text-green-400' : 'text-red-400'}`}>{c.is_active ? 'Active' : 'Inactive'}</span>
-              <button onClick={() => toggleCafe(c.id)} className="px-3 py-1 bg-ric-bg border border-ric-border rounded text-xs">{c.is_active ? 'Disable' : 'Enable'}</button>
-            </div>
+        {tab === 'teams' && (
+          <div className="stack-lg">
+            {['pending', 'approved', 'rejected'].map(st => {
+              const f = teams.filter(t => t.status === st);
+              if (!f.length) return null;
+              return (
+                <section key={st}>
+                  <h2 className="eyebrow" style={{ marginBottom: '0.6rem' }}>{st} ({f.length})</h2>
+                  <div className="stack">
+                    {f.map(t => (
+                      <article key={t.id} className="card card-pad roster-link">
+                        <span>{t.name} <span className="muted">{t.cafe_name} — {t.city}</span></span>
+                        <div className="inline-actions">
+                          {st === 'pending' && <button type="button" onClick={() => approve(t.id)} className="btn btn-sm" style={{ background: 'rgb(var(--win-rgb) / 0.16)', color: 'var(--color-win)' }}>OK</button>}
+                          {st === 'pending' && <button type="button" onClick={() => reject(t.id)} className="btn btn-sm" style={{ background: 'rgb(var(--loss-rgb) / 0.16)', color: 'var(--color-loss)' }}>X</button>}
+                          {st === 'approved' && <button type="button" onClick={() => api.teams.updateStatus(t.id, 'disqualified').then(loadAll)} className="btn btn-sm" style={{ background: 'rgb(var(--loss-rgb) / 0.16)', color: 'var(--color-loss)' }}>DQ</button>}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
-        ))}</div>
-      )}
+        )}
 
-      {tab === 'teams' && (
-        <div className="space-y-2">{['pending', 'approved', 'rejected'].map(st => {
-          const f = teams.filter(t => t.status === st);
-          if (!f.length) return null;
-          return <div key={st}><h3 className="text-xs font-semibold text-gray-500 uppercase mb-2">{st} ({f.length})</h3>
-            {f.map(t => <div key={t.id} className="bg-ric-card border border-ric-border rounded-xl p-3 mb-2 flex items-center justify-between">
-              <span className="text-sm font-medium">{t.name} <span className="text-xs text-gray-500">{t.cafe_name} - {t.city}</span></span>
-              <div className="flex gap-2">{st === 'pending' && <button onClick={() => approve(t.id)} className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">OK</button>}
-                {st === 'pending' && <button onClick={() => reject(t.id)} className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">X</button>}
-                {st === 'approved' && <button onClick={() => api.teams.updateStatus(t.id, 'disqualified').then(loadAll)} className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">DQ</button>}
-              </div>
-            </div>)}</div>;
-        })}</div>
-      )}
-
-      {tab === 'players' && (
-        <div className="bg-ric-card border border-ric-border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead><tr className="text-gray-500 text-xs border-b border-ric-border"><th className="text-left py-2 px-3">Player</th><th className="text-left">Team</th><th className="text-left">Role</th><th className="text-left">Rank</th><th className="text-center">W/L</th><th className="text-center">MVP</th></tr></thead>
-            <tbody>{players.map(p => (
-              <tr key={p.id} className="border-b border-ric-border/30 hover:bg-ric-bg/50">
-                <td className="py-2 px-3"><div className="font-medium">{p.summoner_name}</div>{p.riot_id && <div className="text-[10px] text-gray-500">{p.riot_id}</div>}</td>
-                <td className="text-gray-400 text-xs">{p.team_name || '-'}</td>
-                <td className="text-ric-blue text-xs">{p.role}</td>
-                <td className="text-xs">{p.rank}</td>
-                <td className="text-center text-xs"><span className="text-green-400">{p.wins}</span>/<span className="text-red-400">{p.losses}</span></td>
-                <td className="text-center text-xs text-ric-gold">{p.mvp_points}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-
-      {tab === 'stages' && (
-        <div className="space-y-4">
-          <div className="bg-ric-card border border-ric-border rounded-xl p-4">
-            <h3 className="font-bold mb-3 text-sm">Create Stage</h3>
-            <CreateStageForm onCreate={async (n, t, o) => { await api.stages.create({ name: n, type: t, stageOrder: o }); loadAll(); }} />
+        {tab === 'players' && (
+          <div className="card table-wrap">
+            <table className="data-table wide">
+              <caption className="sr-only">Registered players</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Player</th>
+                  <th scope="col">Team</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Rank</th>
+                  <th scope="col" className="num">W/L</th>
+                  <th scope="col" className="num">MVP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {players.map(p => (
+                  <tr key={p.id}>
+                    <td><div style={{ fontWeight: 700 }}>{p.summoner_name}</div>{p.riot_id && <div className="sub">{p.riot_id}</div>}</td>
+                    <td className="secondary">{p.team_name || '—'}</td>
+                    <td><span className="badge badge-cyan">{p.role}</span></td>
+                    <td>{p.rank}</td>
+                    <td className="num"><span className="win">{p.wins}</span>/<span className="loss">{p.losses}</span></td>
+                    <td className="num gold">{p.mvp_points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          {stages.map(s => (
-            <div key={s.id} className="bg-ric-card border border-ric-border rounded-xl p-4 flex items-center justify-between">
-              <div><span className="font-bold">{s.name}</span><span className="text-xs text-gray-500 ml-2">{s.type} | #{s.stage_order}</span><span className={`text-xs ml-2 ${s.status === 'active' ? 'text-green-400' : 'text-yellow-400'}`}>{s.status}</span></div>
-              <div className="flex gap-2">
-                {s.status === 'pending' && <button onClick={() => activateStage(s.id)} className="px-3 py-1 bg-ric-blue/20 text-ric-blue rounded text-xs">Activate</button>}
-                <button onClick={() => genBracket(s.id)} className="px-3 py-1 bg-ric-gold/20 text-ric-gold rounded text-xs">Generate Bracket</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+        )}
 
-      {tab === 'matches' && (
-        <div className="space-y-2">
-          {matches.map(m => (
-            <div key={m.id} className="bg-ric-card border border-ric-border rounded-xl p-3 flex items-center justify-between">
-              <div className="flex items-center gap-4 flex-1">
-                <div className={`flex-1 text-right text-sm ${m.winner_id === m.team1_id ? 'text-green-400 font-bold' : ''}`}>{m.team1_name || 'TBD'}</div>
-                <div className="text-center px-3"><span className="font-black">{m.team1_score} - {m.team2_score}</span><div className={`text-[10px] ${m.status === 'live' ? 'text-red-400 animate-pulse' : m.status === 'completed' ? 'text-green-400' : 'text-gray-500'}`}>{m.status}</div></div>
-                <div className={`flex-1 text-sm ${m.winner_id === m.team2_id ? 'text-green-400 font-bold' : ''}`}>{m.team2_name || 'TBD'}</div>
-              </div>
-              <div className="flex gap-2 ml-3">
-                {m.status === 'pending' && m.team1_id && m.team2_id && <button onClick={() => startMatch(m.id)} className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs">Start</button>}
-                {m.status === 'live' && <ScoreEditor match={m} onSave={saveScore} />}
-              </div>
-            </div>
-          ))}
-          {matches.length === 0 && <p className="text-gray-500 text-center text-sm">No matches.</p>}
-        </div>
-      )}
-
-      {tab === 'news' && (
-        <div className="space-y-4">
-          <div className="bg-ric-card border border-ric-border rounded-xl p-4">
-            <h3 className="font-bold mb-3 text-sm">Publish News</h3>
-            <NewsForm onPublish={addNews} />
+        {tab === 'stages' && (
+          <div className="stack">
+            <section className="card card-pad-lg">
+              <h2 style={{ fontSize: '1.15rem', textTransform: 'uppercase', marginBottom: '0.8rem' }}>Create Stage</h2>
+              <CreateStageForm onCreate={async (n, t, o) => { await api.stages.create({ name: n, type: t, stageOrder: o }); loadAll(); }} />
+            </section>
+            {stages.map(s => (
+              <article key={s.id} className="card card-pad roster-link">
+                <div>
+                  <strong>{s.name}</strong>
+                  <span className="muted"> {s.type} · #{s.stage_order}</span>
+                  <span className={`badge ${s.status === 'active' ? 'badge-win' : 'badge-warn'}`} style={{ marginLeft: '0.5rem' }}>{s.status}</span>
+                </div>
+                <div className="inline-actions">
+                  {s.status === 'pending' && <button type="button" onClick={() => activateStage(s.id)} className="btn btn-sm" style={{ background: 'rgb(var(--cyan-rgb) / 0.14)', color: 'var(--color-cyan)' }}>Activate</button>}
+                  <button type="button" onClick={() => genBracket(s.id)} className="btn btn-sm" style={{ background: 'rgb(var(--gold-rgb) / 0.16)', color: 'var(--color-gold)' }}>Generate Bracket</button>
+                </div>
+              </article>
+            ))}
           </div>
-          {newsList.map(n => (
-            <div key={n.id} className="bg-ric-card border border-ric-border rounded-xl p-4">
-              <div className="text-xs text-gray-500">{new Date(n.created_at).toLocaleDateString('ro-RO')} {n.is_featured ? '• FEATURED' : ''}</div>
-              <div className="font-bold">{n.title}</div>
-              <div className="text-sm text-gray-400 line-clamp-2">{n.content}</div>
-            </div>
-          ))}
-        </div>
-      )}
+        )}
 
-      {tab === 'settings' && stats && (
-        <div className="bg-ric-card border border-ric-border rounded-xl p-6">
-          <h3 className="font-bold mb-4">Tournament Settings</h3>
-          <div className="space-y-4 max-w-md">
-            <div><label className="block text-xs text-gray-500 mb-1">Status</label>
-              <select value={stats.tournament.status} onChange={e => updateInfo('status', e.target.value)} className="bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm">
-                <option value="registration">Registration Open</option>
-                <option value="groups">Group Stage</option>
-                <option value="knockout">Playoffs</option>
-                <option value="final">Finals</option>
-                <option value="completed">Completed</option>
-              </select>
-            </div>
-            <div><label className="block text-xs text-gray-500 mb-1">Season</label><input type="number" defaultValue={stats.tournament.season} onBlur={e => updateInfo('season', e.target.value)} className="w-20 bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" /></div>
-            <div><label className="block text-xs text-gray-500 mb-1">Final City</label><input type="text" defaultValue={stats.tournament.final_city} onBlur={e => updateInfo('final_city', e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" /></div>
-            <div><label className="block text-xs text-gray-500 mb-1">Final Venue</label><input type="text" defaultValue={stats.tournament.final_venue} onBlur={e => updateInfo('final_venue', e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" /></div>
-            <div><label className="block text-xs text-gray-500 mb-1">Max Teams / Cafe</label><input type="number" defaultValue={stats.tournament.max_teams_per_cafe} onBlur={e => updateInfo('max_teams_per_cafe', e.target.value)} className="w-20 bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" min="1" /></div>
+        {tab === 'matches' && (
+          <div className="stack">
+            {matches.map(m => (
+              <article key={m.id} className="card card-pad match-admin">
+                <div className="scoreline">
+                  <span className="side" style={{ fontWeight: m.winner_id && m.winner_id === m.team1_id ? 750 : 500, color: m.winner_id && m.winner_id === m.team1_id ? 'var(--color-win)' : undefined }}>{m.team1_name || 'TBD'}</span>
+                  <span className="score">{m.team1_score} – {m.team2_score}</span>
+                  <span className="side right" style={{ fontWeight: m.winner_id && m.winner_id === m.team2_id ? 750 : 500, color: m.winner_id && m.winner_id === m.team2_id ? 'var(--color-win)' : undefined }}>{m.team2_name || 'TBD'}</span>
+                  <span className={`badge ${m.status === 'live' ? 'badge-live' : m.status === 'completed' ? 'badge-win' : 'badge-muted'}`}>{m.status}</span>
+                </div>
+                <div className="inline-actions">
+                  {m.status === 'pending' && m.team1_id && m.team2_id && <button type="button" onClick={() => startMatch(m.id)} className="btn btn-sm" style={{ background: 'rgb(var(--live-rgb) / 0.16)', color: 'var(--color-live)' }}>Start</button>}
+                  {m.status === 'live' && <ScoreEditor match={m} onSave={saveScore} />}
+                </div>
+              </article>
+            ))}
+            {matches.length === 0 && <p className="card empty">No matches.</p>}
           </div>
-        </div>
-      )}
+        )}
+
+        {tab === 'news' && (
+          <div className="stack">
+            <section className="card card-pad-lg">
+              <h2 style={{ fontSize: '1.15rem', textTransform: 'uppercase', marginBottom: '0.8rem' }}>Publish News</h2>
+              <NewsForm onPublish={addNews} />
+            </section>
+            {newsList.map(n => (
+              <article key={n.id} className="card card-pad news-card">
+                <div className="muted" style={{ fontSize: '0.85rem' }}>
+                  {new Date(n.created_at).toLocaleDateString('ro-RO')} {n.is_featured ? '· Featured' : ''}
+                </div>
+                <h3>{n.title}</h3>
+                <p className="line-clamp-2">{n.content}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {tab === 'settings' && stats && (
+          <section className="card card-pad-lg" style={{ maxWidth: '32rem' }}>
+            <h2 style={{ fontSize: '1.3rem', textTransform: 'uppercase', marginBottom: '1rem' }}>Tournament Settings</h2>
+            <div className="form-grid">
+              <div className="field">
+                <label className="field-label" htmlFor="set-status">Status</label>
+                <select id="set-status" value={stats.tournament.status} onChange={e => updateInfo('status', e.target.value)} className="input select">
+                  <option value="registration">Registration Open</option>
+                  <option value="groups">Group Stage</option>
+                  <option value="knockout">Playoffs</option>
+                  <option value="final">Finals</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="set-season">Season</label>
+                <input id="set-season" type="number" defaultValue={stats.tournament.season} onBlur={e => updateInfo('season', e.target.value)} className="input" style={{ maxWidth: '8rem' }} />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="set-city">Final City</label>
+                <input id="set-city" type="text" defaultValue={stats.tournament.final_city} onBlur={e => updateInfo('final_city', e.target.value)} className="input" />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="set-venue">Final Venue</label>
+                <input id="set-venue" type="text" defaultValue={stats.tournament.final_venue} onBlur={e => updateInfo('final_venue', e.target.value)} className="input" />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="set-max">Max Teams / Cafe</label>
+                <input id="set-max" type="number" defaultValue={stats.tournament.max_teams_per_cafe} onBlur={e => updateInfo('max_teams_per_cafe', e.target.value)} className="input" style={{ maxWidth: '8rem' }} min="1" />
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
@@ -223,11 +278,14 @@ function CreateStageForm({ onCreate }) {
   const [name, setName] = useState(''); const [type, setType] = useState('regional_qualifier'); const [order, setOrder] = useState(1);
   const types = [{ v: 'local_qualifier', l: 'Local' }, { v: 'regional_qualifier', l: 'Regional' }, { v: 'knockout', l: 'Playoffs' }, { v: 'finals', l: 'Finals' }];
   return (
-    <form onSubmit={e => { e.preventDefault(); onCreate(name, type, order); setName(''); }} className="flex flex-wrap gap-2 items-end">
-      <input type="text" placeholder="Name" value={name} onChange={e => setName(e.target.value)} className="bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" required />
-      <select value={type} onChange={e => setType(e.target.value)} className="bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm">{types.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
-      <input type="number" value={order} onChange={e => setOrder(+e.target.value)} className="w-16 bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" min="1" />
-      <button type="submit" className="px-4 py-2 bg-ric-gold text-black font-bold rounded-lg text-sm">Create</button>
+    <form onSubmit={e => { e.preventDefault(); onCreate(name, type, order); setName(''); }} className="inline-actions">
+      <label className="sr-only" htmlFor="stage-name">Stage name</label>
+      <input id="stage-name" type="text" placeholder="Name" value={name} onChange={e => setName(e.target.value)} className="input" style={{ maxWidth: '16rem' }} required />
+      <label className="sr-only" htmlFor="stage-type">Stage type</label>
+      <select id="stage-type" value={type} onChange={e => setType(e.target.value)} className="input select" style={{ maxWidth: '12rem' }}>{types.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
+      <label className="sr-only" htmlFor="stage-order">Order</label>
+      <input id="stage-order" type="number" value={order} onChange={e => setOrder(+e.target.value)} className="input" style={{ maxWidth: '5rem' }} min="1" />
+      <button type="submit" className="btn btn-primary btn-sm">Create</button>
     </form>
   );
 }
@@ -235,11 +293,13 @@ function CreateStageForm({ onCreate }) {
 function ScoreEditor({ match, onSave }) {
   const [s1, setS1] = useState(match.team1_score); const [s2, setS2] = useState(match.team2_score);
   return (
-    <div className="flex items-center gap-1">
-      <input type="number" value={s1} onChange={e => setS1(+e.target.value)} className="w-10 bg-ric-bg border border-ric-border rounded px-1 py-1 text-white text-xs text-center" min="0" />
-      <span className="text-gray-500 text-xs">-</span>
-      <input type="number" value={s2} onChange={e => setS2(+e.target.value)} className="w-10 bg-ric-bg border border-ric-border rounded px-1 py-1 text-white text-xs text-center" min="0" />
-      <button onClick={() => onSave(match.id, s1, s2)} className="px-2 py-1 bg-ric-gold text-black rounded text-xs font-bold">Save</button>
+    <div className="inline-actions">
+      <label className="sr-only" htmlFor={`s1-${match.id}`}>Team 1 score</label>
+      <input id={`s1-${match.id}`} type="number" value={s1} onChange={e => setS1(+e.target.value)} className="input" style={{ width: '4.5rem', textAlign: 'center' }} min="0" />
+      <span className="muted" aria-hidden="true">–</span>
+      <label className="sr-only" htmlFor={`s2-${match.id}`}>Team 2 score</label>
+      <input id={`s2-${match.id}`} type="number" value={s2} onChange={e => setS2(+e.target.value)} className="input" style={{ width: '4.5rem', textAlign: 'center' }} min="0" />
+      <button type="button" onClick={() => onSave(match.id, s1, s2)} className="btn btn-primary btn-sm">Save</button>
     </div>
   );
 }
@@ -247,10 +307,12 @@ function ScoreEditor({ match, onSave }) {
 function NewsForm({ onPublish }) {
   const [title, setTitle] = useState(''); const [content, setContent] = useState('');
   return (
-    <form onSubmit={e => { e.preventDefault(); onPublish(title, content); setTitle(''); setContent(''); }} className="space-y-3">
-      <input type="text" placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm" required />
-      <textarea placeholder="Content..." value={content} onChange={e => setContent(e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-3 py-2 text-white text-sm h-24 resize-none" required />
-      <button type="submit" className="px-4 py-2 bg-ric-gold text-black font-bold rounded-lg text-sm">Publish</button>
+    <form onSubmit={e => { e.preventDefault(); onPublish(title, content); setTitle(''); setContent(''); }} className="form-grid">
+      <label className="sr-only" htmlFor="news-title">Title</label>
+      <input id="news-title" type="text" placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} className="input" required />
+      <label className="sr-only" htmlFor="news-body">Content</label>
+      <textarea id="news-body" placeholder="Content..." value={content} onChange={e => setContent(e.target.value)} className="textarea" required />
+      <button type="submit" className="btn btn-primary btn-sm" style={{ width: 'fit-content' }}>Publish</button>
     </form>
   );
 }

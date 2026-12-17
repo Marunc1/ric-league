@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../api';
 
 const ROLE_LABELS = { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' };
-const RANKS = ['Unranked','Iron','Bronze','Silver','Gold','Platinum','Emerald','Diamond','Master','Grandmaster','Challenger'];
 
 export default function PlayerPage() {
   const { id } = useParams();
@@ -11,76 +10,79 @@ export default function PlayerPage() {
 
   useEffect(() => { api.players.get(id).then(setPlayer).catch(() => {}); }, [id]);
 
-  if (!player) return <div className="text-center py-12 text-gray-500">Se incarca...</div>;
+  if (!player) return <p className="empty" role="status">Se incarca...</p>;
 
   const winrate = player.matches_played > 0 ? Math.round((player.wins / player.matches_played) * 100) : 0;
 
+  const stats = [
+    { label: 'Rank', value: player.rank, tone: 'gold' },
+    { label: 'Main Role', value: ROLE_LABELS[player.role] || 'N/A', tone: 'cyan' },
+    { label: 'MVP', value: player.mvp_points, tone: 'gold' },
+    { label: 'Seasons', value: player.seasons_played, tone: 'violet' },
+    { label: 'Matches', value: player.matches_played, tone: '' },
+    { label: 'Winrate', value: `${winrate}%`, tone: winrate >= 50 ? 'win' : 'loss' },
+  ];
+
   return (
-    <div className="animate-slide-up">
-      <div className="bg-ric-card border border-ric-border rounded-2xl p-8 mb-6">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-ric-gold/20 to-ric-accent/20 flex items-center justify-center font-black text-lg">
-            {player.summoner_name.slice(0, 2).toUpperCase()}
-          </div>
+    <div className="rise">
+      <header className="card card-pad-lg">
+        <div className="identity">
+          <span className="mono mono-lg" aria-hidden="true">{player.summoner_name.slice(0, 2).toUpperCase()}</span>
           <div>
-            <h1 className="text-2xl font-black">{player.summoner_name}</h1>
-            {player.riot_id && <div className="text-sm text-gray-500">{player.riot_id}</div>}
+            <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', textTransform: 'uppercase' }}>{player.summoner_name}</h1>
+            {player.riot_id && <p className="muted">{player.riot_id}</p>}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-4">
-          {[
-            { label: 'Rank', value: player.rank, color: 'text-ric-gold' },
-            { label: 'Main Role', value: ROLE_LABELS[player.role] || 'N/A', color: 'text-ric-blue' },
-            { label: 'MVP', value: player.mvp_points, color: 'text-ric-gold' },
-            { label: 'Seasons', value: player.seasons_played, color: 'text-purple-400' },
-            { label: 'Matches', value: player.matches_played, color: 'text-white' },
-            { label: 'Winrate', value: `${winrate}%`, color: winrate >= 50 ? 'text-green-400' : 'text-red-400' },
-          ].map(s => (
-            <div key={s.label} className="bg-ric-bg rounded-xl p-3 text-center">
-              <div className={`text-lg font-black ${s.color}`}>{s.value}</div>
-              <div className="text-[10px] text-gray-500">{s.label}</div>
+        <div className="profile-stats cols-6">
+          {stats.map(s => (
+            <div key={s.label} className={`mini-stat stat-${s.tone}`}>
+              <strong className="stat-value" style={{ fontSize: '1.25rem' }}>{s.value}</strong>
+              <span>{s.label}</span>
             </div>
           ))}
         </div>
 
-        <div className="flex gap-4 text-sm">
-          {player.team_name && <span>Team: <Link to={`/teams/${player.team_slug}`} className="text-ric-blue hover:underline">{player.team_name}</Link></span>}
-          {player.cafe_name && <span>Cafe: <Link to={`/cafes/${player.cafe_slug}`} className="text-ric-blue hover:underline">{player.cafe_name}</Link></span>}
-          {player.cafe_city && <span className="text-gray-500">{player.cafe_city}</span>}
+        <div className="record mt-md" style={{ fontWeight: 600 }}>
+          {player.team_name && <span>Team: <Link to={`/teams/${player.team_slug}`} className="entity-link">{player.team_name}</Link></span>}
+          {player.cafe_name && <span>Cafe: <Link to={`/cafes/${player.cafe_slug}`} className="entity-link">{player.cafe_name}</Link></span>}
+          {player.cafe_city && <span className="muted">{player.cafe_city}</span>}
         </div>
-      </div>
+      </header>
 
       {player.awards?.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-lg font-bold mb-3 text-ric-gold">Awards</h2>
-          <div className="flex flex-wrap gap-2">
+        <section>
+          <div className="section-head"><h2 className="gold">Awards</h2></div>
+          <div className="kicker-row">
             {player.awards.map(a => (
-              <div key={a.id} className="bg-ric-gold/10 border border-ric-gold/30 rounded-lg px-3 py-2">
-                <div className="text-sm font-bold text-ric-gold">{a.award}</div>
-                <div className="text-xs text-gray-500">Season {a.season}</div>
+              <div key={a.id} className="card" style={{ padding: '0.65rem 0.85rem', borderColor: 'rgb(var(--gold-rgb) / 0.4)' }}>
+                <div className="gold" style={{ fontWeight: 700 }}>{a.award}</div>
+                <div className="sub">Season {a.season}</div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {player.match_history?.length > 0 && (
-        <div>
-          <h2 className="text-lg font-bold mb-3">Match History</h2>
-          <div className="space-y-2">
-            {player.match_history.map(m => (
-              <div key={m.id} className="bg-ric-card border border-ric-border rounded-xl p-3 flex items-center justify-between text-sm">
-                <span className={m.team1_id === player.team_id ? 'font-bold' : ''}>{m.team1_name}</span>
-                <span className="font-black">{m.team1_score} - {m.team2_score}</span>
-                <span className={m.team2_id === player.team_id ? 'font-bold' : ''}>{m.team2_name}</span>
-                <span className={`text-xs ml-2 ${m.winner_id === player.team_id ? 'text-green-400' : 'text-red-400'}`}>
-                  {m.winner_id === player.team_id ? 'W' : 'L'}
-                </span>
-              </div>
-            ))}
+        <section>
+          <div className="section-head"><h2>Match History</h2></div>
+          <div className="stack">
+            {player.match_history.map(m => {
+              const won = m.winner_id === player.team_id;
+              return (
+                <article key={m.id} className={`card card-pad ${won ? 'result-win' : 'result-loss'}`}>
+                  <div className="scoreline">
+                    <span className="side" style={{ fontWeight: m.team1_id === player.team_id ? 750 : 500 }}>{m.team1_name}</span>
+                    <span className="score">{m.team1_score} – {m.team2_score}</span>
+                    <span className="side right" style={{ fontWeight: m.team2_id === player.team_id ? 750 : 500 }}>{m.team2_name}</span>
+                    <span className={`badge ${won ? 'badge-win' : 'badge-loss'}`}>{won ? 'W' : 'L'}</span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

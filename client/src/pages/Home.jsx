@@ -2,6 +2,21 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 
+const STATUS_LABELS = {
+  registration: 'Inscrieri deschise',
+  groups: 'Faza grupelor',
+  knockout: 'Playoffs',
+  final: 'Finals',
+  completed: 'Sezon incheiat',
+};
+
+const PATH = [
+  { title: 'Local Qualifiers', desc: 'Every city, every cafe' },
+  { title: 'Regional Qualifiers', desc: '4 regions compete' },
+  { title: 'RIC League Finals', desc: 'Top teams clash' },
+  { title: 'Champion', desc: 'One city stands' },
+];
+
 export default function Home() {
   const [stats, setStats] = useState(null);
   const [info, setInfo] = useState(null);
@@ -13,112 +28,100 @@ export default function Home() {
     api.news.list().then(d => setNews(d.slice(0, 3))).catch(() => {});
   }, []);
 
-  const statusLabels = { registration: 'Inscrieri deschise', groups: 'Faza grupelor', knockout: 'Playoffs', final: 'Finals', completed: 'Sezon incheiat' };
+  const statItems = stats ? [
+    { label: 'Cities', value: stats.cities, tone: 'cyan' },
+    { label: 'Cafes', value: stats.cafes, tone: 'gold' },
+    { label: 'Teams', value: stats.teams, tone: 'win' },
+    { label: 'Players', value: stats.players, tone: 'violet' },
+    { label: 'Matches', value: stats.matches, tone: '' },
+    { label: 'Live', value: stats.liveMatches, tone: 'live' },
+  ] : [];
 
   return (
-    <div className="animate-slide-up">
-      <div className="relative overflow-hidden rounded-2xl mb-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-ric-gold/20 via-ric-bg to-ric-blue/20" />
-        <div className="absolute inset-0 opacity-5" style={{backgroundImage:'radial-gradient(circle at 30% 50%,#C89B3C 0%,transparent 40%),radial-gradient(circle at 70% 50%,#0A97B0 0%,transparent 40%)'}} />
-        <div className="relative text-center py-16 px-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-ric-card border border-ric-border text-xs text-gray-400 mb-6">
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            {info?.status ? statusLabels[info.status] || info.status : 'Se incarca...'}
-          </div>
-          <div className="mb-4">
-            <span className="text-sm text-gray-500 uppercase tracking-widest">Organized by</span>
-            <div className="text-lg font-bold text-ric-gold">{info?.organizer || 'Loolish Gaming'}</div>
-          </div>
-          <h1 className="text-5xl md:text-7xl font-black mb-3">
-            <span className="bg-gradient-to-r from-ric-gold via-white to-ric-blue bg-clip-text text-transparent">{info?.name || 'RIC League'}</span>
-          </h1>
-          <p className="text-gray-400 text-xl mb-2">{info?.full_name || 'Romanian Internet Cafe League'}</p>
-          <p className="text-ric-blue font-semibold text-lg italic mb-8">"{info?.motto || 'Every City. One Champion.'}"</p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/cafes" className="px-8 py-3 bg-gradient-to-r from-ric-gold to-ric-darkGold text-black font-bold rounded-lg hover:scale-105 transition transform">Find Your Cafe</Link>
-            <Link to="/standings" className="px-8 py-3 border border-ric-border text-white font-bold rounded-lg hover:border-ric-gold transition">View Standings</Link>
-          </div>
+    <div className="rise">
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-kicker">
+          <span className="live-dot" aria-hidden="true" />
+          {info?.status ? STATUS_LABELS[info.status] || info.status : 'Se incarca...'}
         </div>
-      </div>
+        <p className="eyebrow">Organized by {info?.organizer || 'Loolish Gaming'}</p>
+        <h1 id="hero-title" className="hero-title">
+          <span className="hero-title-gold">{(info?.name || 'RIC League').split(' ')[0]}</span>
+          <span className="hero-title-rest">{(info?.name || 'RIC League').split(' ').slice(1).join(' ')}</span>
+        </h1>
+        <p className="hero-full">{info?.full_name || 'Romanian Internet Cafe League'}</p>
+        <p className="hero-motto">&ldquo;{info?.motto || 'Every City. One Champion.'}&rdquo;</p>
+        <div className="hero-actions">
+          <Link to="/cafes" className="btn btn-primary">Find Your Cafe</Link>
+          <Link to="/standings" className="btn btn-secondary">View Standings</Link>
+        </div>
+      </section>
 
-      <div className="text-center mb-8">
-        <h2 className="text-sm uppercase tracking-widest text-gray-600 mb-6">Tournament Path</h2>
-        <div className="flex flex-col md:flex-row items-center justify-center gap-4">
-          {[
-            { icon: '🏠', title: 'Local Qualifiers', desc: 'Every city, every cafe' },
-            null,
-            { icon: '🌍', title: 'Regional Qualifiers', desc: '6 regions compete' },
-            null,
-            { icon: '🏆', title: 'RIC League Finals', desc: 'Top teams clash' },
-            null,
-            { icon: '👑', title: 'Champion', desc: 'One city stands' },
-          ].map((item, i) => item ? (
-            <div key={i} className="bg-ric-card border border-ric-border rounded-xl p-5 w-48 hover:border-ric-gold/50 transition">
-              <div className="text-3xl mb-2">{item.icon}</div>
-              <div className="font-bold text-sm">{item.title}</div>
-              <div className="text-xs text-gray-500">{item.desc}</div>
-            </div>
-          ) : (
-            <div key={i} className="text-ric-gold text-2xl font-bold hidden md:block">→</div>
-          ))}
+      <section aria-labelledby="path-title">
+        <div className="page-header" style={{ marginBottom: '1rem' }}>
+          <h2 id="path-title" className="eyebrow">Tournament Path</h2>
         </div>
-      </div>
+        <ol className="path">
+          {PATH.map((item, i) => (
+            <li key={item.title} className="card path-step">
+              <span className="path-index">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {stats && (
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-8">
-          {[
-            { label: 'Cities', value: stats.cities, color: 'text-ric-blue' },
-            { label: 'Cafes', value: stats.cafes, color: 'text-ric-gold' },
-            { label: 'Teams', value: stats.teams, color: 'text-green-400' },
-            { label: 'Players', value: stats.players, color: 'text-purple-400' },
-            { label: 'Matches', value: stats.matches, color: 'text-white' },
-            { label: 'Live', value: stats.liveMatches, color: 'text-red-400' },
-          ].map(s => (
-            <div key={s.label} className="bg-ric-card border border-ric-border rounded-xl p-3 text-center">
-              <div className={`text-2xl font-black ${s.color}`}>{s.value}</div>
-              <div className="text-[10px] text-gray-500 mt-1">{s.label}</div>
+        <section className="card stat-grid cols-6" aria-label="League totals" style={{ marginTop: '1.5rem' }}>
+          {statItems.map(s => (
+            <div key={s.label} className={`stat stat-${s.tone}`}>
+              <div className="stat-value">{s.value}</div>
+              <div className="stat-label">{s.label}</div>
             </div>
           ))}
-        </div>
+        </section>
       )}
 
       {news.length > 0 && (
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold">Latest News</h2>
-            <Link to="/news" className="text-xs text-ric-gold hover:underline">View All</Link>
+        <section aria-labelledby="news-title">
+          <div className="section-head">
+            <h2 id="news-title">Latest News</h2>
+            <Link to="/news" className="text-link">View All</Link>
           </div>
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="panel-grid cols-3">
             {news.map(n => (
-              <div key={n.id} className="bg-ric-card border border-ric-border rounded-xl p-5 hover:border-ric-gold/30 transition">
-                <div className="text-xs text-gray-500 mb-2">{new Date(n.created_at).toLocaleDateString('ro-RO')}</div>
-                <h3 className="font-bold mb-2">{n.title}</h3>
-                <p className="text-sm text-gray-400 line-clamp-3">{n.content}</p>
-              </div>
+              <article key={n.id} className="card card-pad news-card">
+                <time className="muted" dateTime={n.created_at} style={{ fontSize: '0.85rem' }}>
+                  {new Date(n.created_at).toLocaleDateString('ro-RO')}
+                </time>
+                <h3>{n.title}</h3>
+                <p className="line-clamp-3">{n.content}</p>
+              </article>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-ric-card border border-ric-border rounded-xl p-6">
-          <h3 className="font-bold text-ric-gold mb-3">About {info?.name || 'RIC League'}</h3>
-          <p className="text-sm text-gray-400 mb-3">
+      <section className="panel-grid cols-2" style={{ marginTop: '1.5rem' }}>
+        <article className="card card-pad-lg">
+          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase' }}>About {info?.name || 'RIC League'}</h2>
+          <p className="secondary mt-sm">
             {info?.full_name || 'Romanian Internet Cafe League'} is the premier esports tournament connecting internet cafes across all of Romania.
             From local qualifiers to the grand finals in {info?.final_city || 'Timișoara'}, every city has a chance to crown a champion.
           </p>
-          <p className="text-sm text-gray-500 italic">"{info?.motto || 'Every City. One Champion.'}"</p>
-        </div>
-        <div className="bg-ric-card border border-ric-border rounded-xl p-6">
-          <h3 className="font-bold text-ric-gold mb-3">Finals</h3>
-          <div className="text-sm text-gray-400 space-y-2">
-            <div><span className="text-gray-500">Location:</span> {info?.final_venue || 'RIC Arena Timișoara'}, {info?.final_city || 'Timișoara'}</div>
-            <div><span className="text-gray-500">Season:</span> {info?.season || '1'}</div>
-            <div><span className="text-gray-500">Organizer:</span> {info?.organizer || 'Loolish Gaming'}</div>
+          <p className="muted mt-sm" style={{ fontStyle: 'italic' }}>&ldquo;{info?.motto || 'Every City. One Champion.'}&rdquo;</p>
+        </article>
+        <article className="card card-pad-lg">
+          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase' }}>Finals</h2>
+          <div className="meta-list mt-sm">
+            <div><span>Location</span> {info?.final_venue || 'RIC Arena Timișoara'}, {info?.final_city || 'Timișoara'}</div>
+            <div><span>Season</span> {info?.season || '1'}</div>
+            <div><span>Organizer</span> {info?.organizer || 'Loolish Gaming'}</div>
           </div>
-          <Link to="/finals" className="inline-block mt-3 text-sm text-ric-gold hover:underline">Learn more →</Link>
-        </div>
-      </div>
+          <Link to="/finals" className="text-link" style={{ display: 'inline-block', marginTop: '1rem' }}>Learn more</Link>
+        </article>
+      </section>
     </div>
   );
 }
