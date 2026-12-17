@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { LogoStack } from '../components/Logo';
 
 const STATUS_LABELS = {
   registration: 'Inscrieri deschise',
@@ -45,9 +46,8 @@ export default function Home() {
           {info?.status ? STATUS_LABELS[info.status] || info.status : 'Se incarca...'}
         </div>
         <p className="eyebrow">Organized by {info?.organizer || 'Loolish Gaming'}</p>
-        <h1 id="hero-title" className="hero-title">
-          <span className="hero-title-gold">{(info?.name || 'RIC League').split(' ')[0]}</span>
-          <span className="hero-title-rest">{(info?.name || 'RIC League').split(' ').slice(1).join(' ')}</span>
+        <h1 id="hero-title" className="hero-logo">
+          <LogoStack />
         </h1>
         <p className="hero-full">{info?.full_name || 'Romanian Internet Cafe League'}</p>
         <p className="hero-motto">&ldquo;{info?.motto || 'Every City. One Champion.'}&rdquo;</p>

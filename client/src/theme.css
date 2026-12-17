@@ -6,6 +6,9 @@
   spacing utilities (p-4, gap-6, …), and the component classes in index.css.
 
   Palette, type, spacing, radii, and motion all live here.
+  The inline logo uses these tokens. Favicon, apple touch icon, and the
+  social image are static copies of the same mark:
+  bg #070B12, gold #F0C14B, cyan #7AD7FF, violet #C4B5FD, text #F5F7FB.
 */
 
 :root {

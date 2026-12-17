@@ -1,16 +1,13 @@
 import { Link } from 'react-router-dom';
+import { LogoLockup } from './Logo';
 
 export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div>
-          <Link to="/" className="brand">
-            <span className="brand-mark" aria-hidden="true">RIC</span>
-            <span>
-              <span className="brand-name">RIC League</span>
-              <span className="brand-by">by Loolish Gaming</span>
-            </span>
+          <Link to="/" className="brand" aria-label="RIC League">
+            <LogoLockup />
           </Link>
           <p className="footer-motto">Every City. One Champion. The national League of Legends circuit for internet cafes in Romania.</p>
         </div>

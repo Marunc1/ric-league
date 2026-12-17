@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../App';
+import { LogoLockup } from './Logo';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -18,12 +19,8 @@ const NAV_LINKS = [
 
 function Brand() {
   return (
-    <NavLink to="/" end className="brand">
-      <span className="brand-mark" aria-hidden="true">RIC</span>
-      <span>
-        <span className="brand-name">RIC League</span>
-        <span className="brand-by">by Loolish Gaming</span>
-      </span>
+    <NavLink to="/" end className="brand" aria-label="RIC League">
+      <LogoLockup />
     </NavLink>
   );
 }

@@ -1,6 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#070B12"/>
-  <path d="M32 6 L54 18.5 V45.5 L32 58 L10 45.5 V18.5 Z" fill="none" stroke="#F0C14B" stroke-width="2.4"/>
-  <path d="M32 12 L48 21 V43 L32 52 L16 43 V21 Z" fill="#121A2A"/>
-  <text x="32" y="38" text-anchor="middle" fill="#F0C14B" font-size="16" font-weight="700" font-family="Arial Narrow, Arial, sans-serif">RIC</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 244">
+  <!--
+    RIC League mark. Hex values match client/src/theme.css:
+    bg #070B12, gold #F0C14B, gold-soft #F8E3A8, cyan #7AD7FF, violet #C4B5FD, text #F5F7FB.
+  -->
+  <defs>
+    <linearGradient id="ric-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7AD7FF"/>
+      <stop offset="46%" stop-color="#F0C14B"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <filter id="ric-glow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <rect width="240" height="244" fill="#070B12"/>
+  <polygon points="120,36 194.5,79 194.5,165 120,208 45.5,165 45.5,79" fill="#070B12"/>
+  <polygon points="120,36 194.5,79 194.5,165 120,208 45.5,165 45.5,79" fill="none" stroke="#7AD7FF" stroke-width="8" stroke-linejoin="miter" filter="url(#ric-glow)" transform="translate(-5 1)" opacity="0.95"/>
+  <polygon points="120,36 194.5,79 194.5,165 120,208 45.5,165 45.5,79" fill="none" stroke="#C4B5FD" stroke-width="8" stroke-linejoin="miter" filter="url(#ric-glow)" transform="translate(6 7)" opacity="0.9"/>
+  <polygon points="120,36 194.5,79 194.5,165 120,208 45.5,165 45.5,79" fill="none" stroke="#F0C14B" stroke-width="7" stroke-linejoin="miter" filter="url(#ric-glow)" opacity="0.8"/>
+  <polygon points="120,36 194.5,79 194.5,165 120,208 45.5,165 45.5,79" fill="none" stroke="url(#ric-stroke)" stroke-width="4.2" stroke-linejoin="miter"/>
+  <g transform="translate(56.4 68) scale(0.325)">
+    <path fill="#F5F7FB" fill-rule="evenodd" d="M374 188L309 188L239 252L239 305Z M66 74L30 74L30 254L66 220Z M221 19L185 52L184 193L186 199L221 238Z M383 9L279 9L239 50L239 232L276 197L276 67L295 48L344 48Z M9 9L48 48L111 48L130 66L130 91L81 134L81 162L221 320L220 261L121 150L167 110L167 49L127 9Z"/>
+  </g>
 </svg>
