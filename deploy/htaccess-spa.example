@@ -1,0 +1,15 @@
+# Optional. Use this only if Apache serves client/dist as the document root
+# and the Node app is reached some other way. The normal cPanel setup does
+# not need this file: Express serves the React routes itself.
+#
+# Do not replace the .htaccess that "Setup Node.js App" writes into
+# public_html. That file contains the Passenger configuration.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/ - [L]
+  RewriteRule ^socket\.io/ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>

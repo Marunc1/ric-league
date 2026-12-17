@@ -1,10 +1,31 @@
 const express = require('express');
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+
+function loadEnvFile() {
+  const envPath = path.join(__dirname, '..', '.env');
+  if (!fs.existsSync(envPath)) return;
+  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let value = trimmed.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    if (key && process.env[key] === undefined) process.env[key] = value;
+  }
+}
+loadEnvFile();
+
 const db = require('./db');
 
 const app = express();
@@ -13,8 +34,12 @@ const io = new Server(server, {
   cors: { origin: '*', methods: ['GET', 'POST', 'PUT', 'DELETE'] }
 });
 
-const JWT_SECRET = process.env.JWT_SECRET || 'ric-league-secret-2026';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'ric-league-secret-2026');
 const PORT = process.env.PORT || 3001;
+if (!JWT_SECRET) {
+  console.error('JWT_SECRET lipseste. Seteaza variabila in cPanel sau in .env.');
+  process.exit(1);
+}
 
 app.use(cors());
 app.use(express.json());
@@ -380,5 +405,15 @@ io.on('connection', (socket) => {
   socket.on('watch:match', ({ matchId }) => socket.join(`match:${matchId}`));
   socket.on('watch:bracket', ({ stageId }) => socket.join(`bracket:${stageId}`));
 });
+
+const distDir = path.join(__dirname, '..', 'client', 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) return next();
+    res.sendFile(path.join(distDir, 'index.html'), (err) => err && next());
+  });
+}
 
 server.listen(PORT, () => console.log(`RIC League server ruleaza pe portul ${PORT}`));
