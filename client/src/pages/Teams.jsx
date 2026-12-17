@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useI18n } from '../I18n';
 
 export default function Teams() {
+  const { t } = useI18n();
   const [teams, setTeams] = useState([]);
   const [search, setSearch] = useState('');
 
@@ -17,34 +19,34 @@ export default function Teams() {
   return (
     <div className="rise">
       <header className="page-header">
-        <p className="eyebrow">{teams.length} registered teams</p>
-        <h1 className="page-title">Teams</h1>
-        <p className="page-subtitle">Approved rosters competing for a regional spot.</p>
+        <p className="eyebrow">{t('teams.registered', { n: teams.length })}</p>
+        <h1 className="page-title">{t('teams.title')}</h1>
+        <p className="page-subtitle">{t('teams.sub')}</p>
       </header>
       <div className="toolbar">
-        <label className="sr-only" htmlFor="team-search">Search teams</label>
-        <input id="team-search" type="search" placeholder="Search teams..." value={search} onChange={e => setSearch(e.target.value)} className="input search-input" />
+        <label className="sr-only" htmlFor="team-search">{t('teams.search')}</label>
+        <input id="team-search" type="search" placeholder={t('teams.search')} value={search} onChange={e => setSearch(e.target.value)} className="input search-input" />
       </div>
       <div className="panel-grid cols-3-lg cols-2">
-        {filtered.map(t => (
-          <Link key={t.id} to={`/teams/${t.slug}`} className="card card-pad card-interactive">
+        {filtered.map(team => (
+          <Link key={team.id} to={`/teams/${team.slug}`} className="card card-pad card-interactive">
             <div className="identity">
-              <span className="mono" aria-hidden="true">{t.name.slice(0, 2).toUpperCase()}</span>
+              <span className="mono" aria-hidden="true">{team.name.slice(0, 2).toUpperCase()}</span>
               <div>
-                <h2 style={{ fontSize: '1.15rem', textTransform: 'none' }}>{t.name}</h2>
-                <p className="muted" style={{ fontSize: '0.9rem' }}>{t.city}</p>
+                <h2 style={{ fontSize: '1.15rem', textTransform: 'none' }}>{team.name}</h2>
+                <p className="muted" style={{ fontSize: '0.9rem' }}>{team.city}</p>
               </div>
             </div>
-            <p className="secondary" style={{ marginTop: '0.75rem', fontSize: '0.92rem' }}>Cafe: {t.cafe_name}</p>
+            <p className="secondary" style={{ marginTop: '0.75rem', fontSize: '0.92rem' }}>{t('teams.cafe')}: {team.cafe_name}</p>
             <div className="record mt-sm">
-              <span className="win">{t.wins}W</span>
-              <span className="loss">{t.losses}L</span>
-              <span className="gold">{t.points} pts</span>
+              <span className="win">{team.wins}{t('common.w')}</span>
+              <span className="loss">{team.losses}{t('common.l')}</span>
+              <span className="gold">{team.points} {t('common.pts')}</span>
             </div>
           </Link>
         ))}
       </div>
-      {filtered.length === 0 && <div className="card empty">No teams found.</div>}
+      {filtered.length === 0 && <div className="card empty">{t('teams.empty')}</div>}
     </div>
   );
 }

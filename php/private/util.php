@@ -45,6 +45,43 @@ function ric_json($data, $code) {
     exit;
 }
 
+function ric_lang() {
+    if (isset($_COOKIE['ric_lang']) && ($_COOKIE['ric_lang'] === 'en' || $_COOKIE['ric_lang'] === 'ro')) {
+        return $_COOKIE['ric_lang'];
+    }
+    if (!empty($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+        $first = strtolower(trim(explode(';', explode(',', $_SERVER['HTTP_ACCEPT_LANGUAGE'])[0])[0]));
+        if (strpos($first, 'en') === 0) {
+            return 'en';
+        }
+    }
+    return 'ro';
+}
+
+function ric_fail($code, $status) {
+    $messages = array(
+        'not_installed' => array('ro' => 'Aplicatia nu este instalata', 'en' => 'The site is not installed yet'),
+        'bad_config' => array('ro' => 'Configuratie incompleta', 'en' => 'Incomplete configuration'),
+        'invalid_credentials' => array('ro' => 'Credentiale invalide', 'en' => 'Invalid credentials'),
+        'missing_fields' => array('ro' => 'Campuri obligatorii lipsa', 'en' => 'Required fields are missing'),
+        'email_taken' => array('ro' => 'Email deja folosit', 'en' => 'Email is already used'),
+        'cafe_missing' => array('ro' => 'Cafe negasita', 'en' => 'Cafe not found'),
+        'token_required' => array('ro' => 'Token necesar', 'en' => 'Token required'),
+        'token_invalid' => array('ro' => 'Token invalid', 'en' => 'Invalid token'),
+        'forbidden' => array('ro' => 'Acces interzis', 'en' => 'Access denied'),
+        'team_missing' => array('ro' => 'Echipa negasita', 'en' => 'Team not found'),
+        'player_missing' => array('ro' => 'Jucator negasit', 'en' => 'Player not found'),
+        'stage_missing' => array('ro' => 'Stage negasit', 'en' => 'Stage not found'),
+        'not_enough_teams' => array('ro' => 'Echipe insuficiente', 'en' => 'Not enough teams'),
+        'match_missing' => array('ro' => 'Meci negasit', 'en' => 'Match not found'),
+        'server_error' => array('ro' => 'Eroare server', 'en' => 'Server error'),
+        'not_found' => array('ro' => 'Negasit', 'en' => 'Not found'),
+    );
+    $lang = ric_lang();
+    $text = isset($messages[$code][$lang]) ? $messages[$code][$lang] : $code;
+    ric_json(array('error' => $text, 'code' => $code), $status);
+}
+
 function ric_int_columns() {
     return array(
         'capacity', 'is_active', 'is_official_venue', 'championships',

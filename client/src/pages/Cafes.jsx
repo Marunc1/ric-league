@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useI18n } from '../I18n';
 
 export default function Cafes() {
+  const { t } = useI18n();
   const [cafes, setCafes] = useState([]);
   const [search, setSearch] = useState('');
 
@@ -16,17 +18,17 @@ export default function Cafes() {
   return (
     <div className="rise">
       <header className="page-header">
-        <p className="eyebrow">Partner venues</p>
-        <h1 className="page-title">Internet Cafes</h1>
-        <p className="page-subtitle">Official RIC League venues hosting local qualifiers.</p>
+        <p className="eyebrow">{t('cafes.eyebrow')}</p>
+        <h1 className="page-title">{t('cafes.title')}</h1>
+        <p className="page-subtitle">{t('cafes.sub')}</p>
       </header>
 
       <div className="toolbar">
-        <label className="sr-only" htmlFor="cafe-search">Search cafes by name or city</label>
+        <label className="sr-only" htmlFor="cafe-search">{t('cafes.search')}</label>
         <input
           id="cafe-search"
           type="search"
-          placeholder="Search cafes by name or city..."
+          placeholder={t('cafes.search')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="input search-input"
@@ -44,20 +46,20 @@ export default function Cafes() {
               </div>
             </div>
             <div className="mini-stats">
-              <div className="mini-stat"><strong className="stat-cyan" style={{ color: 'var(--color-cyan)' }}>{c.capacity}</strong><span>PCs</span></div>
-              <div className="mini-stat"><strong style={{ color: 'var(--color-gold)' }}>{c.team_count || 0}</strong><span>Teams</span></div>
-              <div className="mini-stat"><strong style={{ color: 'var(--color-violet)' }}>{c.player_count || 0}</strong><span>Players</span></div>
+              <div className="mini-stat"><strong className="stat-cyan" style={{ color: 'var(--color-cyan)' }}>{c.capacity}</strong><span>{t('common.pcs')}</span></div>
+              <div className="mini-stat"><strong style={{ color: 'var(--color-gold)' }}>{c.team_count || 0}</strong><span>{t('common.teams')}</span></div>
+              <div className="mini-stat"><strong style={{ color: 'var(--color-violet)' }}>{c.player_count || 0}</strong><span>{t('common.players')}</span></div>
             </div>
             {c.is_official_venue ? (
               <div className="kicker-row" style={{ justifyContent: 'center' }}>
-                <span className="badge badge-gold">Official RIC Venue</span>
+                <span className="badge badge-gold">{t('common.official')}</span>
               </div>
             ) : null}
           </Link>
         ))}
       </div>
 
-      {filtered.length === 0 && <div className="card empty">No cafes found.</div>}
+      {filtered.length === 0 && <div className="card empty">{t('cafes.empty')}</div>}
     </div>
   );
 }

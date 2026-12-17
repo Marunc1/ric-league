@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { CITY_REGION_MAP } from '../cityRegions';
+import { useI18n } from '../I18n';
 
 export default function Cities() {
+  const { t } = useI18n();
   const [regions, setRegions] = useState([]);
   const [cafes, setCafes] = useState([]);
 
@@ -17,9 +19,9 @@ export default function Cities() {
   return (
     <div className="rise">
       <header className="page-header">
-        <p className="eyebrow">Four regions</p>
-        <h1 className="page-title">Cities</h1>
-        <p className="page-subtitle">&ldquo;Every City. One Champion.&rdquo; Top 2 teams from each region advance to the RIC League Finals.</p>
+        <p className="eyebrow">{t('cities.eyebrow')}</p>
+        <h1 className="page-title">{t('cities.title')}</h1>
+        <p className="page-subtitle">{t('cities.sub')}</p>
       </header>
 
       <div className="panel-grid cols-2">
@@ -29,8 +31,8 @@ export default function Cities() {
           return (
             <article key={r.id} className="card card-pad-lg region-card" data-region={r.name}>
               <div className="region-head">
-                <h2>{r.name}</h2>
-                <span className="badge badge-muted">{regionCafes.length} cafe{regionCafes.length !== 1 ? 's' : ''}</span>
+                <h2>{t('region.' + r.name)}</h2>
+                <span className="badge badge-muted">{t('cities.count', { n: regionCafes.length })}</span>
               </div>
               <ul className="city-grid">
                 {cities.map(city => {
@@ -39,7 +41,7 @@ export default function Cities() {
                     <li key={city}>
                       <span>{city}</span>
                       {count > 0 ? (
-                        <small>{count} cafe{count !== 1 ? 's' : ''}</small>
+                        <small>{t(count === 1 ? 'cities.venue' : 'cities.venues', { n: count })}</small>
                       ) : (
                         <small>—</small>
                       )}
@@ -56,19 +58,19 @@ export default function Cities() {
         <div className="stat-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <div className="stat stat-gold">
             <div className="stat-value">8</div>
-            <div className="stat-label">Teams advance to Finals</div>
-            <p className="muted" style={{ marginTop: '0.25rem', fontSize: '0.85rem' }}>2 per region</p>
+            <div className="stat-label">{t('cities.advance')}</div>
+            <p className="muted" style={{ marginTop: '0.25rem', fontSize: '0.85rem' }}>{t('cities.advanceSub')}</p>
           </div>
           <div className="stat stat-cyan">
             <div className="stat-value">1</div>
-            <div className="stat-label">Champion crowned at Finals</div>
+            <div className="stat-label">{t('cities.champion')}</div>
             <p className="muted" style={{ marginTop: '0.25rem', fontSize: '0.85rem' }}>Timișoara</p>
           </div>
         </div>
       </section>
 
       <div className="center mt-md">
-        <Link to="/cafe/register" className="btn btn-primary">Register Your Cafe</Link>
+        <Link to="/cafe/register" className="btn btn-primary">{t('cities.register')}</Link>
       </div>
     </div>
   );

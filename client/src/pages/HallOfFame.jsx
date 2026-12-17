@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
+import { useI18n } from '../I18n';
 
 const AWARD_ICONS = {
   'Champion': '🏆', 'MVP': '⭐', 'Best Coach': '🎯', 'Best Rookie': '🌟',
@@ -8,6 +9,7 @@ const AWARD_ICONS = {
 };
 
 export default function HallOfFame() {
+  const { t } = useI18n();
   const [awards, setAwards] = useState([]);
   const [season, setSeason] = useState('');
   const [seasons, setSeasons] = useState([]);
@@ -26,22 +28,22 @@ export default function HallOfFame() {
   return (
     <div className="rise">
       <header className="page-header">
-        <p className="eyebrow">Legends of the league</p>
-        <h1 className="page-title">Hall of Fame</h1>
-        <p className="page-subtitle">The greatest players and teams in RIC League history.</p>
+        <p className="eyebrow">{t('hof.eyebrow')}</p>
+        <h1 className="page-title">{t('hof.title')}</h1>
+        <p className="page-subtitle">{t('hof.sub')}</p>
       </header>
 
       {seasons.length > 0 && (
-        <div className="segmented" role="group" aria-label="Seasons" style={{ width: 'fit-content', margin: '0 auto 1.5rem' }}>
+        <div className="segmented" role="group" aria-label={t('hof.seasons')} style={{ width: 'fit-content', margin: '0 auto 1.5rem' }}>
           {seasons.map(s => (
             <button key={s} type="button" aria-pressed={season === String(s)} onClick={() => setSeason(String(s))}>
-              Season {s}
+              {t('common.season', { n: s })}
             </button>
           ))}
         </div>
       )}
 
-      {filtered.length === 0 && <div className="card empty">No Hall of Fame entries yet.</div>}
+      {filtered.length === 0 && <div className="card empty">{t('hof.empty')}</div>}
 
       <div className="panel-grid cols-3-lg cols-2">
         {filtered.map(a => (
@@ -50,7 +52,7 @@ export default function HallOfFame() {
               <span className="award-icon" aria-hidden="true">{AWARD_ICONS[a.award] || '🏅'}</span>
               <div>
                 <h2 className="gold" style={{ fontSize: '1.2rem', textTransform: 'none' }}>{a.award}</h2>
-                <p className="muted" style={{ fontSize: '0.85rem' }}>Season {a.season}</p>
+                <p className="muted" style={{ fontSize: '0.85rem' }}>{t('common.season', { n: a.season })}</p>
               </div>
             </div>
             {a.team_name && <p style={{ marginTop: '0.8rem', fontWeight: 700 }}>{a.team_name}</p>}

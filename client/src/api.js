@@ -1,3 +1,5 @@
+import { detectLang, localizeError } from './i18n';
+
 const API_BASE = '/api';
 
 async function request(path, options = {}) {
@@ -6,7 +8,7 @@ async function request(path, options = {}) {
   if (token) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Eroare');
+  if (!res.ok) throw new Error(localizeError(data, detectLang()));
   return data;
 }
 

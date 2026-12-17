@@ -42,7 +42,18 @@ Folderul `private` este blocat din `.htaccess`. Acolo se scriu datele de conecta
 1. Deschide subdomeniul. Trebuie sa apara pagina RIC League.
 2. Deschide `/standings` direct in bara de adresa. Pagina trebuie sa se incarce, nu 404.
 3. Deschide `/api/stats`. Trebuie sa vezi JSON, nu HTML.
-4. Intra la `/admin/login` cu utilizatorul si parola alese la pasul 4.
+4. Intra la `/admin/login` cu utilizatorul si parola alese la pasul 4. Daca parola nu este acceptata, mesajul „Credentiale invalide” inseamna ca datele nu coincid cu cele salvate la instalare. Nu este o eroare de server.
+
+## 6. Resetarea parolei de admin
+
+Nu ai nevoie de terminal.
+
+1. In File Manager intra in `public_html/private`.
+2. Creeaza un fisier gol numit `reset.allow` (New File, apoi salveaza-l gol).
+3. Deschide `https://subdomeniul-tau/reset-admin.php`.
+4. Scrie utilizatorul si parola noua. Pagina inlocuieste primul cont de admin.
+5. Dupa succes, `private/reset.allow` este sters automat. Intra la `/admin/login` cu datele noi.
+6. Daca `reset.allow` nu exista, pagina spune ca resetarea este blocata si nu schimba nimic.
 
 Actualizarile instant din panoul de admin (Socket.IO) nu exista pe PHP. Listele se incarca la deschiderea paginii si la butonul Refresh. Restul functiilor, inclusiv login, inscriere cafe, clasament si bracket, merg prin aceleasi rute `/api`.
 

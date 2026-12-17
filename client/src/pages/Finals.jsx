@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
 import Bracket from '../components/Bracket';
+import { useI18n } from '../I18n';
 
 export default function Finals() {
+  const { t } = useI18n();
   const [info, setInfo] = useState(null);
   const [bracket, setBracket] = useState(null);
 
@@ -14,15 +16,15 @@ export default function Finals() {
     }).catch(() => {});
   }, []);
 
-  const titleFor = (round) => (round === '1' ? 'Semifinals' : 'Grand Final');
+  const titleFor = (round) => (round === '1' ? t('finals.sf') : t('finals.gf'));
 
   return (
     <div className="rise">
       <section className="hero" aria-labelledby="finals-title">
-        <div className="hero-kicker">Grand Finals</div>
+        <div className="hero-kicker">{t('finals.kicker')}</div>
         <h1 id="finals-title" className="hero-title">
           <span className="hero-title-gold">RIC</span>
-          <span className="hero-title-rest">Finals</span>
+          <span className="hero-title-rest">{t('finals.word')}</span>
         </h1>
         <p className="hero-motto">{info?.final_city || 'Timișoara'}</p>
         <p className="hero-full">{info?.final_venue || 'RIC Arena Timișoara'}</p>
@@ -31,21 +33,21 @@ export default function Finals() {
 
       <div className="panel-grid cols-2" style={{ marginBottom: '1.5rem' }}>
         <article className="card card-pad-lg">
-          <h2 style={{ fontSize: '1.45rem', textTransform: 'uppercase', marginBottom: '0.9rem' }}>Format</h2>
+          <h2 style={{ fontSize: '1.45rem', textTransform: 'uppercase', marginBottom: '0.9rem' }}>{t('finals.format')}</h2>
           <ul className="bullet-list">
-            <li><span className="dot" style={{ background: 'var(--color-gold)' }} />Top teams from Regional Qualifiers</li>
-            <li><span className="dot" style={{ background: 'var(--color-cyan)' }} />Best of 5 (Semifinals & Finals)</li>
-            <li><span className="dot" style={{ background: 'var(--color-accent)' }} />Live casting & production</li>
-            <li><span className="dot" style={{ background: 'var(--color-win)' }} />Audience seating available</li>
+            <li><span className="dot" style={{ background: 'var(--color-gold)' }} />{t('finals.f1')}</li>
+            <li><span className="dot" style={{ background: 'var(--color-cyan)' }} />{t('finals.f2')}</li>
+            <li><span className="dot" style={{ background: 'var(--color-accent)' }} />{t('finals.f3')}</li>
+            <li><span className="dot" style={{ background: 'var(--color-win)' }} />{t('finals.f4')}</li>
           </ul>
         </article>
         <article className="card card-pad-lg">
-          <h2 style={{ fontSize: '1.45rem', textTransform: 'uppercase', marginBottom: '0.9rem' }}>Prizes</h2>
+          <h2 style={{ fontSize: '1.45rem', textTransform: 'uppercase', marginBottom: '0.9rem' }}>{t('finals.prizes')}</h2>
           <div className="stack">
             {[
-              { place: '1st', prize: 'Champion Trophy + Prizes', color: 'var(--color-gold)' },
-              { place: '2nd', prize: 'Runner-up Trophy + Prizes', color: 'var(--color-text-secondary)' },
-              { place: '3rd', prize: 'Bronze Medal + Prizes', color: '#e7b089' },
+              { place: '1', prize: t('finals.p1'), color: 'var(--color-gold)' },
+              { place: '2', prize: t('finals.p2'), color: 'var(--color-text-secondary)' },
+              { place: '3', prize: t('finals.p3'), color: '#e7b089' },
             ].map(p => (
               <div key={p.place} className="prize">
                 <strong style={{ color: p.color }}>{p.place}</strong>
@@ -58,7 +60,7 @@ export default function Finals() {
 
       {bracket && Object.keys(bracket.rounds).length > 0 && (
         <section>
-          <h2 className="center" style={{ fontSize: '1.6rem', textTransform: 'uppercase', marginBottom: '1rem' }}>Finals Bracket</h2>
+          <h2 className="center" style={{ fontSize: '1.6rem', textTransform: 'uppercase', marginBottom: '1rem' }}>{t('finals.bracket')}</h2>
           <Bracket rounds={bracket.rounds} titleFor={titleFor} />
         </section>
       )}

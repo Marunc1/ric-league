@@ -2,23 +2,11 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { LogoStack } from '../components/Logo';
-
-const STATUS_LABELS = {
-  registration: 'Inscrieri deschise',
-  groups: 'Faza grupelor',
-  knockout: 'Playoffs',
-  final: 'Finals',
-  completed: 'Sezon incheiat',
-};
-
-const PATH = [
-  { title: 'Local Qualifiers', desc: 'Every city, every cafe' },
-  { title: 'Regional Qualifiers', desc: '4 regions compete' },
-  { title: 'RIC League Finals', desc: 'Top teams clash' },
-  { title: 'Champion', desc: 'One city stands' },
-];
+import { useI18n } from '../I18n';
+import { formatDate, formatNumber } from '../i18n';
 
 export default function Home() {
+  const { t, lang } = useI18n();
   const [stats, setStats] = useState(null);
   const [info, setInfo] = useState(null);
   const [news, setNews] = useState([]);
@@ -29,13 +17,22 @@ export default function Home() {
     api.news.list().then(d => setNews(d.slice(0, 3))).catch(() => {});
   }, []);
 
+  const name = info?.name || 'RIC League';
+  const full = info?.full_name || 'Romanian Internet Cafe League';
+  const city = info?.final_city || 'Timișoara';
+  const path = [
+    { title: t('home.path1t'), desc: t('home.path1d') },
+    { title: t('home.path2t'), desc: t('home.path2d') },
+    { title: t('home.path3t'), desc: t('home.path3d') },
+    { title: t('home.path4t'), desc: t('home.path4d') },
+  ];
   const statItems = stats ? [
-    { label: 'Cities', value: stats.cities, tone: 'cyan' },
-    { label: 'Cafes', value: stats.cafes, tone: 'gold' },
-    { label: 'Teams', value: stats.teams, tone: 'win' },
-    { label: 'Players', value: stats.players, tone: 'violet' },
-    { label: 'Matches', value: stats.matches, tone: '' },
-    { label: 'Live', value: stats.liveMatches, tone: 'live' },
+    { label: t('common.cities'), value: stats.cities, tone: 'cyan' },
+    { label: t('common.cafes'), value: stats.cafes, tone: 'gold' },
+    { label: t('common.teams'), value: stats.teams, tone: 'win' },
+    { label: t('common.players'), value: stats.players, tone: 'violet' },
+    { label: t('common.matches'), value: stats.matches, tone: '' },
+    { label: t('common.live'), value: stats.liveMatches, tone: 'live' },
   ] : [];
 
   return (
@@ -43,26 +40,26 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-kicker">
           <span className="live-dot" aria-hidden="true" />
-          {info?.status ? STATUS_LABELS[info.status] || info.status : 'Se incarca...'}
+          {info?.status ? t('status.' + info.status) : t('common.loading')}
         </div>
-        <p className="eyebrow">Organized by {info?.organizer || 'Loolish Gaming'}</p>
+        <p className="eyebrow">{t('home.organized', { name: info?.organizer || 'Loolish Gaming' })}</p>
         <h1 id="hero-title" className="hero-logo">
           <LogoStack />
         </h1>
-        <p className="hero-full">{info?.full_name || 'Romanian Internet Cafe League'}</p>
+        <p className="hero-full">{full}</p>
         <p className="hero-motto">&ldquo;{info?.motto || 'Every City. One Champion.'}&rdquo;</p>
         <div className="hero-actions">
-          <Link to="/cafes" className="btn btn-primary">Find Your Cafe</Link>
-          <Link to="/standings" className="btn btn-secondary">View Standings</Link>
+          <Link to="/cafes" className="btn btn-primary">{t('home.findCafe')}</Link>
+          <Link to="/standings" className="btn btn-secondary">{t('home.standings')}</Link>
         </div>
       </section>
 
       <section aria-labelledby="path-title">
         <div className="page-header" style={{ marginBottom: '1rem' }}>
-          <h2 id="path-title" className="eyebrow">Tournament Path</h2>
+          <h2 id="path-title" className="eyebrow">{t('home.path')}</h2>
         </div>
         <ol className="path">
-          {PATH.map((item, i) => (
+          {path.map((item, i) => (
             <li key={item.title} className="card path-step">
               <span className="path-index">{String(i + 1).padStart(2, '0')}</span>
               <h3>{item.title}</h3>
@@ -73,10 +70,10 @@ export default function Home() {
       </section>
 
       {stats && (
-        <section className="card stat-grid cols-6" aria-label="League totals" style={{ marginTop: '1.5rem' }}>
+        <section className="card stat-grid cols-6" aria-label={t('standings.title')} style={{ marginTop: '1.5rem' }}>
           {statItems.map(s => (
             <div key={s.label} className={`stat stat-${s.tone}`}>
-              <div className="stat-value">{s.value}</div>
+              <div className="stat-value">{formatNumber(s.value, lang)}</div>
               <div className="stat-label">{s.label}</div>
             </div>
           ))}
@@ -86,14 +83,14 @@ export default function Home() {
       {news.length > 0 && (
         <section aria-labelledby="news-title">
           <div className="section-head">
-            <h2 id="news-title">Latest News</h2>
-            <Link to="/news" className="text-link">View All</Link>
+            <h2 id="news-title">{t('home.news')}</h2>
+            <Link to="/news" className="text-link">{t('common.viewAll')}</Link>
           </div>
           <div className="panel-grid cols-3">
             {news.map(n => (
               <article key={n.id} className="card card-pad news-card">
                 <time className="muted" dateTime={n.created_at} style={{ fontSize: '0.85rem' }}>
-                  {new Date(n.created_at).toLocaleDateString('ro-RO')}
+                  {formatDate(n.created_at, lang)}
                 </time>
                 <h3>{n.title}</h3>
                 <p className="line-clamp-3">{n.content}</p>
@@ -105,21 +102,18 @@ export default function Home() {
 
       <section className="panel-grid cols-2" style={{ marginTop: '1.5rem' }}>
         <article className="card card-pad-lg">
-          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase' }}>About {info?.name || 'RIC League'}</h2>
-          <p className="secondary mt-sm">
-            {info?.full_name || 'Romanian Internet Cafe League'} is the premier esports tournament connecting internet cafes across all of Romania.
-            From local qualifiers to the grand finals in {info?.final_city || 'Timișoara'}, every city has a chance to crown a champion.
-          </p>
+          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase' }}>{t('home.about', { name })}</h2>
+          <p className="secondary mt-sm">{t('home.aboutBody', { full, city })}</p>
           <p className="muted mt-sm" style={{ fontStyle: 'italic' }}>&ldquo;{info?.motto || 'Every City. One Champion.'}&rdquo;</p>
         </article>
         <article className="card card-pad-lg">
-          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase' }}>Finals</h2>
+          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase' }}>{t('home.finals')}</h2>
           <div className="meta-list mt-sm">
-            <div><span>Location</span> {info?.final_venue || 'RIC Arena Timișoara'}, {info?.final_city || 'Timișoara'}</div>
-            <div><span>Season</span> {info?.season || '1'}</div>
-            <div><span>Organizer</span> {info?.organizer || 'Loolish Gaming'}</div>
+            <div><span>{t('home.location')}</span> {info?.final_venue || 'RIC Arena Timișoara'}, {city}</div>
+            <div><span>{t('home.season')}</span> {info?.season || '1'}</div>
+            <div><span>{t('home.organizer')}</span> {info?.organizer || 'Loolish Gaming'}</div>
           </div>
-          <Link to="/finals" className="text-link" style={{ display: 'inline-block', marginTop: '1rem' }}>Learn more</Link>
+          <Link to="/finals" className="text-link" style={{ display: 'inline-block', marginTop: '1rem' }}>{t('common.learnMore')}</Link>
         </article>
       </section>
     </div>

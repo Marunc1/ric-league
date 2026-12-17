@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../App';
+import { useI18n } from '../I18n';
 
 const ROLES = ['top', 'jungle', 'mid', 'adc', 'support'];
 const ROLE_LABELS = { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' };
 const RANKS = ['Unranked','Iron','Bronze','Silver','Gold','Platinum','Emerald','Diamond','Master','Grandmaster','Challenger'];
 
 export default function CafeDashboard() {
+  const { t } = useI18n();
   const { auth } = useAuth();
   const navigate = useNavigate();
   const [teams, setTeams] = useState([]);
@@ -40,7 +42,7 @@ export default function CafeDashboard() {
 
   const statusBadge = (s) => {
     const c = { pending: 'badge-warn', approved: 'badge-win', rejected: 'badge-loss' };
-    return <span className={`badge ${c[s] || c.pending}`}>{s}</span>;
+    return <span className={`badge ${c[s] || c.pending}`}>{t('status.' + s)}</span>;
   };
 
   return (
@@ -51,86 +53,86 @@ export default function CafeDashboard() {
           <p className="secondary">{auth.cafe.city}</p>
         </div>
         {info?.status === 'registration' && (
-          <button type="button" onClick={() => setShowNewTeam(true)} className="btn btn-primary btn-sm">+ New Team</button>
+          <button type="button" onClick={() => setShowNewTeam(true)} className="btn btn-primary btn-sm">{t('dash.newTeam')}</button>
         )}
       </div>
       {error && <div className="alert alert-error" role="alert">{error}</div>}
 
       {showNewTeam && (
         <section className="card card-pad-lg" style={{ marginBottom: '1.25rem', borderColor: 'rgb(var(--gold-rgb) / 0.5)' }}>
-          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase', marginBottom: '1rem' }}>New Team</h2>
+          <h2 className="gold" style={{ fontSize: '1.4rem', textTransform: 'uppercase', marginBottom: '1rem' }}>{t('dash.teamTitle')}</h2>
           <form onSubmit={createTeam} className="form-grid">
             <div className="form-row cols-2">
               <div className="field">
-                <label className="field-label" htmlFor="team-name">Team Name *</label>
+                <label className="field-label" htmlFor="team-name">{t('dash.teamName')}</label>
                 <input id="team-name" type="text" value={newTeam.name} onChange={e => setNewTeam(p => ({ ...p, name: e.target.value }))} className="input" required />
               </div>
               <div className="field">
-                <label className="field-label" htmlFor="captain-name">Captain *</label>
+                <label className="field-label" htmlFor="captain-name">{t('dash.captain')}</label>
                 <input id="captain-name" type="text" value={newTeam.captainName} onChange={e => setNewTeam(p => ({ ...p, captainName: e.target.value }))} className="input" required />
               </div>
             </div>
             <div className="form-row cols-3">
               <div className="field">
-                <label className="field-label" htmlFor="captain-email">Captain Email *</label>
+                <label className="field-label" htmlFor="captain-email">{t('dash.captainEmail')}</label>
                 <input id="captain-email" type="email" value={newTeam.captainEmail} onChange={e => setNewTeam(p => ({ ...p, captainEmail: e.target.value }))} className="input" required />
               </div>
               <div className="field">
-                <label className="field-label" htmlFor="coach-name">Coach</label>
+                <label className="field-label" htmlFor="coach-name">{t('dash.coach')}</label>
                 <input id="coach-name" type="text" value={newTeam.coachName} onChange={e => setNewTeam(p => ({ ...p, coachName: e.target.value }))} className="input" />
               </div>
               <div className="field">
-                <label className="field-label" htmlFor="coach-email">Coach Email</label>
+                <label className="field-label" htmlFor="coach-email">{t('dash.coachEmail')}</label>
                 <input id="coach-email" type="email" value={newTeam.coachEmail} onChange={e => setNewTeam(p => ({ ...p, coachEmail: e.target.value }))} className="input" />
               </div>
             </div>
 
             <div>
               <div className="roster-link" style={{ marginBottom: '0.6rem' }}>
-                <span className="field-label">Roster ({players.length}/7)</span>
-                <button type="button" onClick={addPlayerForm} className="text-link">+ Add Player</button>
+                <span className="field-label">{t('dash.roster', { n: players.length })}</span>
+                <button type="button" onClick={addPlayerForm} className="text-link">{t('dash.addPlayer')}</button>
               </div>
               {players.map((p, i) => (
                 <div key={i} className="roster-row">
-                  <label className="sr-only" htmlFor={`summoner-${i}`}>Summoner name</label>
-                  <input id={`summoner-${i}`} type="text" placeholder="Summoner Name" value={p.summonerName} onChange={e => updatePlayer(i, 'summonerName', e.target.value)} className="input" />
-                  <label className="sr-only" htmlFor={`riot-${i}`}>Riot ID</label>
-                  <input id={`riot-${i}`} type="text" placeholder="Riot ID" value={p.riotId} onChange={e => updatePlayer(i, 'riotId', e.target.value)} className="input" />
-                  <label className="sr-only" htmlFor={`role-${i}`}>Role</label>
+                  <label className="sr-only" htmlFor={`summoner-${i}`}>{t('dash.summoner')}</label>
+                  <input id={`summoner-${i}`} type="text" placeholder={t('dash.summoner')} value={p.summonerName} onChange={e => updatePlayer(i, 'summonerName', e.target.value)} className="input" />
+                  <label className="sr-only" htmlFor={`riot-${i}`}>{t('dash.riot')}</label>
+                  <input id={`riot-${i}`} type="text" placeholder={t('dash.riot')} value={p.riotId} onChange={e => updatePlayer(i, 'riotId', e.target.value)} className="input" />
+                  <label className="sr-only" htmlFor={`role-${i}`}>{t('dash.role')}</label>
                   <select id={`role-${i}`} value={p.role} onChange={e => updatePlayer(i, 'role', e.target.value)} className="input select">
-                    {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                    {ROLES.map(r => <option key={r} value={r}>{t('role.' + r)}</option>)}
                   </select>
-                  <label className="sr-only" htmlFor={`rank-${i}`}>Rank</label>
+                  <label className="sr-only" htmlFor={`rank-${i}`}>{t('dash.rank')}</label>
                   <select id={`rank-${i}`} value={p.rank} onChange={e => updatePlayer(i, 'rank', e.target.value)} className="input select">
                     {RANKS.map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
-                  <button type="button" onClick={() => removePlayer(i)} className="btn btn-ghost btn-sm btn-danger" aria-label={`Remove player ${i + 1}`}>Remove</button>
+                  <button type="button" onClick={() => removePlayer(i)} className="btn btn-ghost btn-sm btn-danger" aria-label={`${t('common.remove')} ${i + 1}`}>{t('common.remove')}</button>
                 </div>
               ))}
             </div>
             <div className="inline-actions">
-              <button type="submit" className="btn btn-primary btn-sm">Create Team</button>
-              <button type="button" onClick={() => { setShowNewTeam(false); setPlayers([]); }} className="btn btn-secondary btn-sm">Cancel</button>
+              <button type="submit" className="btn btn-primary btn-sm">{t('dash.createTeam')}</button>
+              <button type="button" onClick={() => { setShowNewTeam(false); setPlayers([]); }} className="btn btn-secondary btn-sm">{t('common.cancel')}</button>
             </div>
           </form>
         </section>
       )}
 
       <div className="stack">
-        {teams.length === 0 && <div className="card empty">No teams yet.</div>}
-        {teams.map(t => (
-          <article key={t.id} className="card card-pad roster-link">
+        {teams.length === 0 && <div className="card empty">{t('dash.none')}</div>}
+        {teams.map(team => (
+          <article key={team.id} className="card card-pad roster-link">
             <div>
               <div className="inline-actions">
-                <strong>{t.name}</strong>
-                {statusBadge(t.status)}
+                <strong>{team.name}</strong>
+                {statusBadge(team.status)}
               </div>
-              <p className="sub" style={{ marginTop: '0.25rem' }}>Captain: {t.captain_name} · {t.city}</p>
+              <p className="sub" style={{ marginTop: '0.25rem' }}>{t('common.captain')}: {team.captain_name} · {team.city}</p>
             </div>
             <div className="record">
-              <span className="win">{t.wins}W</span>
-              <span className="loss">{t.losses}L</span>
-              <span className="muted">{t.points} pts</span>
+              <span className="win">{team.wins}{t('common.w')}</span>
+              <span className="loss">{team.losses}{t('common.l')}</span>
+              <span className="muted">{team.points} {t('common.pts')}</span>
             </div>
           </article>
         ))}

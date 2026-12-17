@@ -21,11 +21,15 @@ import CafeRegister from './pages/CafeRegister';
 import CafeDashboard from './pages/CafeDashboard';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import CookiePolicy from './pages/CookiePolicy';
+import CookieBanner from './components/CookieBanner';
+import { useI18n } from './I18n';
 
 export const AuthContext = createContext(null);
 export function useAuth() { return useContext(AuthContext); }
 
 export default function App() {
+  const { t } = useI18n();
   const [auth, setAuth] = useState(null);
 
   useEffect(() => {
@@ -39,7 +43,7 @@ export default function App() {
   return (
     <AuthContext.Provider value={{ auth, login, logout }}>
       <div className="site">
-        <a className="skip-link" href="#main">Sari la continut</a>
+        <a className="skip-link" href="#main">{t('skip')}</a>
         <Navbar />
         <main id="main" className="site-main">
           <Routes>
@@ -62,9 +66,11 @@ export default function App() {
             <Route path="/cafe/dashboard" element={<CafeDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/cookies" element={<CookiePolicy />} />
           </Routes>
         </main>
         <Footer />
+        <CookieBanner />
       </div>
     </AuthContext.Provider>
   );

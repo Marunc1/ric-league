@@ -1,26 +1,26 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../api';
-
-const ROLE_LABELS = { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' };
+import { useI18n } from '../I18n';
 
 export default function PlayerPage() {
+  const { t } = useI18n();
   const { id } = useParams();
   const [player, setPlayer] = useState(null);
 
   useEffect(() => { api.players.get(id).then(setPlayer).catch(() => {}); }, [id]);
 
-  if (!player) return <p className="empty" role="status">Se incarca...</p>;
+  if (!player) return <p className="empty" role="status">{t('common.loading')}</p>;
 
   const winrate = player.matches_played > 0 ? Math.round((player.wins / player.matches_played) * 100) : 0;
 
   const stats = [
-    { label: 'Rank', value: player.rank, tone: 'gold' },
-    { label: 'Main Role', value: ROLE_LABELS[player.role] || 'N/A', tone: 'cyan' },
-    { label: 'MVP', value: player.mvp_points, tone: 'gold' },
-    { label: 'Seasons', value: player.seasons_played, tone: 'violet' },
-    { label: 'Matches', value: player.matches_played, tone: '' },
-    { label: 'Winrate', value: `${winrate}%`, tone: winrate >= 50 ? 'win' : 'loss' },
+    { label: t('player.rank'), value: player.rank, tone: 'gold' },
+    { label: t('player.role'), value: player.role ? t('role.' + player.role) : t('role.na'), tone: 'cyan' },
+    { label: t('player.mvp'), value: player.mvp_points, tone: 'gold' },
+    { label: t('player.seasons'), value: player.seasons_played, tone: 'violet' },
+    { label: t('player.matches'), value: player.matches_played, tone: '' },
+    { label: t('common.winrate'), value: `${winrate}%`, tone: winrate >= 50 ? 'win' : 'loss' },
   ];
 
   return (
@@ -44,20 +44,20 @@ export default function PlayerPage() {
         </div>
 
         <div className="record mt-md" style={{ fontWeight: 600 }}>
-          {player.team_name && <span>Team: <Link to={`/teams/${player.team_slug}`} className="entity-link">{player.team_name}</Link></span>}
-          {player.cafe_name && <span>Cafe: <Link to={`/cafes/${player.cafe_slug}`} className="entity-link">{player.cafe_name}</Link></span>}
+          {player.team_name && <span>{t('player.team')}: <Link to={`/teams/${player.team_slug}`} className="entity-link">{player.team_name}</Link></span>}
+          {player.cafe_name && <span>{t('player.cafe')}: <Link to={`/cafes/${player.cafe_slug}`} className="entity-link">{player.cafe_name}</Link></span>}
           {player.cafe_city && <span className="muted">{player.cafe_city}</span>}
         </div>
       </header>
 
       {player.awards?.length > 0 && (
         <section>
-          <div className="section-head"><h2 className="gold">Awards</h2></div>
+          <div className="section-head"><h2 className="gold">{t('player.awards')}</h2></div>
           <div className="kicker-row">
             {player.awards.map(a => (
               <div key={a.id} className="card" style={{ padding: '0.65rem 0.85rem', borderColor: 'rgb(var(--gold-rgb) / 0.4)' }}>
                 <div className="gold" style={{ fontWeight: 700 }}>{a.award}</div>
-                <div className="sub">Season {a.season}</div>
+                <div className="sub">{t('common.season', { n: a.season })}</div>
               </div>
             ))}
           </div>
@@ -66,7 +66,7 @@ export default function PlayerPage() {
 
       {player.match_history?.length > 0 && (
         <section>
-          <div className="section-head"><h2>Match History</h2></div>
+          <div className="section-head"><h2>{t('player.history')}</h2></div>
           <div className="stack">
             {player.match_history.map(m => {
               const won = m.winner_id === player.team_id;

@@ -3,10 +3,13 @@ import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../App';
 import { getRegionForCity, CITY_REGION_MAP } from '../cityRegions';
+import { useI18n } from '../I18n';
+import { regionLabel } from '../i18n';
 
 const ALL_CITIES = Object.values(CITY_REGION_MAP).flat();
 
 export default function CafeRegister() {
+  const { t, lang } = useI18n();
   const [form, setForm] = useState({ name: '', city: '', region_id: '', address: '', phone: '', email: '', password: '', capacity: 30 });
   const [regions, setRegions] = useState([]);
   const [detectedRegion, setDetectedRegion] = useState('');
@@ -58,20 +61,20 @@ export default function CafeRegister() {
   return (
     <div className="auth-shell rise" style={{ maxWidth: '40rem' }}>
       <div className="card card-pad-lg">
-        <p className="eyebrow center">Join the circuit</p>
-        <h1>Register Your Cafe</h1>
-        <p className="auth-lead">Join the Romanian Internet Cafe League</p>
+        <p className="eyebrow center">{t('auth.join')}</p>
+        <h1>{t('auth.regTitle')}</h1>
+        <p className="auth-lead">{t('auth.regLead')}</p>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <form onSubmit={handleSubmit} className="form-grid">
           <div className="field">
-            <label className="field-label" htmlFor="reg-name">Cafe Name *</label>
+            <label className="field-label" htmlFor="reg-name">{t('auth.cafeName')}</label>
             <input id="reg-name" type="text" value={form.name} onChange={update('name')} className="input" required />
           </div>
           <div className="field" style={{ position: 'relative' }}>
-            <label className="field-label" htmlFor="reg-city">City *</label>
-            <input id="reg-city" type="text" value={form.city} onChange={e => handleCityChange(e.target.value)} placeholder="Type your city..." className="input" autoComplete="off" aria-autocomplete="list" aria-expanded={citySuggestions.length > 0} required />
+            <label className="field-label" htmlFor="reg-city">{t('auth.city')}</label>
+            <input id="reg-city" type="text" value={form.city} onChange={e => handleCityChange(e.target.value)} placeholder={t('auth.cityPh')} className="input" autoComplete="off" aria-autocomplete="list" aria-expanded={citySuggestions.length > 0} required />
             {citySuggestions.length > 0 && (
-              <ul className="suggest" role="listbox" aria-label="Cities">
+              <ul className="suggest" role="listbox" aria-label={t('auth.cities')}>
                 {citySuggestions.map(c => (
                   <li key={c}><button type="button" role="option" onClick={() => selectCity(c)}>{c}</button></li>
                 ))}
@@ -79,41 +82,41 @@ export default function CafeRegister() {
             )}
           </div>
           <div className="field">
-            <span className="field-label" id="reg-region-label">Region</span>
+            <span className="field-label" id="reg-region-label">{t('auth.region')}</span>
             {detectedRegion ? (
-              <div className="input region-name" aria-labelledby="reg-region-label" data-region={detectedRegion}>{detectedRegion}</div>
+              <div className="input region-name" aria-labelledby="reg-region-label" data-region={detectedRegion}>{regionLabel(lang, detectedRegion)}</div>
             ) : (
               <select id="reg-region" aria-labelledby="reg-region-label" value={form.region_id} onChange={update('region_id')} className="input select">
-                <option value="">Type a city to auto-detect...</option>
-                {regions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                <option value="">{t('auth.regionPh')}</option>
+                {regions.map(r => <option key={r.id} value={r.id}>{regionLabel(lang, r.name)}</option>)}
               </select>
             )}
           </div>
           <div className="field">
-            <label className="field-label" htmlFor="reg-address">Address</label>
+            <label className="field-label" htmlFor="reg-address">{t('auth.address')}</label>
             <input id="reg-address" type="text" value={form.address} onChange={update('address')} className="input" />
           </div>
           <div className="form-row cols-3">
             <div className="field">
-              <label className="field-label" htmlFor="reg-phone">Phone</label>
+              <label className="field-label" htmlFor="reg-phone">{t('auth.phone')}</label>
               <input id="reg-phone" type="tel" value={form.phone} onChange={update('phone')} className="input" />
             </div>
             <div className="field">
-              <label className="field-label" htmlFor="reg-email">Email *</label>
+              <label className="field-label" htmlFor="reg-email">{t('auth.email')} *</label>
               <input id="reg-email" type="email" autoComplete="email" value={form.email} onChange={update('email')} className="input" required />
             </div>
             <div className="field">
-              <label className="field-label" htmlFor="reg-capacity">Capacity</label>
+              <label className="field-label" htmlFor="reg-capacity">{t('auth.capacity')}</label>
               <input id="reg-capacity" type="number" value={form.capacity} onChange={update('capacity')} className="input" min="5" />
             </div>
           </div>
           <div className="field">
-            <label className="field-label" htmlFor="reg-password">Password *</label>
+            <label className="field-label" htmlFor="reg-password">{t('auth.password')} *</label>
             <input id="reg-password" type="password" autoComplete="new-password" value={form.password} onChange={update('password')} className="input" minLength="6" required />
           </div>
-          <button type="submit" disabled={loading} className="btn btn-primary">{loading ? 'Registering...' : 'Register Cafe'}</button>
+          <button type="submit" disabled={loading} className="btn btn-primary">{loading ? t('auth.registering') : t('auth.register')}</button>
         </form>
-        <p className="center secondary mt-md">Already registered? <Link to="/cafe/login" className="text-link">Login</Link></p>
+        <p className="center secondary mt-md">{t('auth.haveAccount')} <Link to="/cafe/login" className="text-link">{t('auth.login')}</Link></p>
       </div>
     </div>
   );

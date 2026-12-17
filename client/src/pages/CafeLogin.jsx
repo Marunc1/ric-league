@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../App';
+import { useI18n } from '../I18n';
 
 export default function CafeLogin() {
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,22 +22,22 @@ export default function CafeLogin() {
   return (
     <div className="auth-shell rise">
       <div className="card card-pad-lg">
-        <p className="eyebrow center">Partner venues</p>
-        <h1>Cafe Login</h1>
-        <p className="auth-lead">Manage your teams and roster.</p>
+        <p className="eyebrow center">{t('auth.partner')}</p>
+        <h1>{t('auth.cafeTitle')}</h1>
+        <p className="auth-lead">{t('auth.cafeLead')}</p>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <form onSubmit={handleSubmit} className="form-grid">
           <div className="field">
-            <label className="field-label" htmlFor="cafe-email">Email</label>
+            <label className="field-label" htmlFor="cafe-email">{t('auth.email')}</label>
             <input id="cafe-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="input" required />
           </div>
           <div className="field">
-            <label className="field-label" htmlFor="cafe-password">Password</label>
+            <label className="field-label" htmlFor="cafe-password">{t('auth.password')}</label>
             <input id="cafe-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className="input" required />
           </div>
-          <button type="submit" disabled={loading} className="btn btn-primary">{loading ? 'Connecting...' : 'Login'}</button>
+          <button type="submit" disabled={loading} className="btn btn-primary">{loading ? t('auth.connecting') : t('auth.login')}</button>
         </form>
-        <p className="center secondary mt-md">No account? <Link to="/cafe/register" className="text-link">Register your cafe</Link></p>
+        <p className="center secondary mt-md">{t('auth.noAccount')} <Link to="/cafe/register" className="text-link">{t('auth.registerLink')}</Link></p>
       </div>
     </div>
   );

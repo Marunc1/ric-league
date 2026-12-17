@@ -22,11 +22,11 @@ function ric_config() {
     }
     $path = ric_config_path();
     if (!is_file($path)) {
-        ric_json(array('error' => 'Aplicatia nu este instalata'), 503);
+        ric_fail('not_installed', 503);
     }
     $loaded = require $path;
     if (!is_array($loaded) || empty($loaded['jwt_secret'])) {
-        ric_json(array('error' => 'Configuratie incompleta'), 500);
+        ric_fail('bad_config', 500);
     }
     $config = $loaded;
     return $config;
@@ -78,14 +78,14 @@ function ric_exec($sql, $params = array()) {
 function ric_require_role($role) {
     $token = ric_bearer();
     if ($token === '') {
-        ric_json(array('error' => 'Token necesar'), 401);
+        ric_fail('token_required', 401);
     }
     $payload = jwt_decode($token, ric_config()['jwt_secret']);
     if (!is_array($payload) || empty($payload['role']) || empty($payload['id'])) {
-        ric_json(array('error' => 'Token invalid'), 401);
+        ric_fail('token_invalid', 401);
     }
     if ($payload['role'] !== $role) {
-        ric_json(array('error' => 'Acces interzis'), 403);
+        ric_fail('forbidden', 403);
     }
     return $payload;
 }

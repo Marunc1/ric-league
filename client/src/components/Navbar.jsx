@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../App';
+import { useI18n } from '../I18n';
 import { LogoLockup } from './Logo';
+import LangSwitch from './LangSwitch';
 
-const NAV_LINKS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/news', label: 'News' },
-  { to: '/schedule', label: 'Schedule' },
-  { to: '/cities', label: 'Cities' },
-  { to: '/cafes', label: 'Internet Cafes' },
-  { to: '/teams', label: 'Teams' },
-  { to: '/players', label: 'Players' },
-  { to: '/standings', label: 'Standings' },
-  { to: '/playoffs', label: 'Playoffs' },
-  { to: '/finals', label: 'Finals' },
-  { to: '/hall-of-fame', label: 'Hall of Fame' },
+const NAV = [
+  { to: '/', key: 'nav.home', end: true },
+  { to: '/news', key: 'nav.news' },
+  { to: '/schedule', key: 'nav.schedule' },
+  { to: '/cities', key: 'nav.cities' },
+  { to: '/cafes', key: 'nav.cafes' },
+  { to: '/teams', key: 'nav.teams' },
+  { to: '/players', key: 'nav.players' },
+  { to: '/standings', key: 'nav.standings' },
+  { to: '/playoffs', key: 'nav.playoffs' },
+  { to: '/finals', key: 'nav.finals' },
+  { to: '/hall-of-fame', key: 'nav.hof' },
 ];
 
 function Brand() {
@@ -25,22 +27,9 @@ function Brand() {
   );
 }
 
-function Links({ onNavigate }) {
-  return NAV_LINKS.map((l) => (
-    <NavLink
-      key={l.to}
-      to={l.to}
-      end={l.end}
-      className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-      onClick={onNavigate}
-    >
-      {l.label}
-    </NavLink>
-  ));
-}
-
 export default function Navbar() {
   const { auth, logout } = useAuth();
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -53,28 +42,41 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const links = (onNavigate) => NAV.map((l) => (
+    <NavLink
+      key={l.to}
+      to={l.to}
+      end={l.end}
+      className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
+      onClick={onNavigate}
+    >
+      {t(l.key)}
+    </NavLink>
+  ));
+
   return (
     <header className="site-header">
       <div className="site-header-inner">
         <Brand />
-        <nav className="desktop-nav" aria-label="Primary">
-          <Links />
+        <nav className="desktop-nav" aria-label={t('nav.primary')}>
+          {links()}
         </nav>
         <div className="header-actions">
+          <span className="hide-narrow"><LangSwitch /></span>
           {auth?.role === 'admin' ? (
             <>
-              <NavLink to="/admin" className="btn btn-ghost btn-sm">Admin</NavLink>
-              <button type="button" className="btn btn-ghost btn-sm btn-danger" onClick={logout}>Iesire</button>
+              <NavLink to="/admin" className="btn btn-ghost btn-sm">{t('nav.admin')}</NavLink>
+              <button type="button" className="btn btn-ghost btn-sm btn-danger" onClick={logout}>{t('nav.logout')}</button>
             </>
           ) : auth?.role === 'cafe' ? (
             <>
-              <NavLink to="/cafe/dashboard" className="btn btn-ghost btn-sm">Dashboard</NavLink>
-              <button type="button" className="btn btn-ghost btn-sm btn-danger" onClick={logout}>Iesire</button>
+              <NavLink to="/cafe/dashboard" className="btn btn-ghost btn-sm">{t('nav.dashboard')}</NavLink>
+              <button type="button" className="btn btn-ghost btn-sm btn-danger" onClick={logout}>{t('nav.logout')}</button>
             </>
           ) : (
             <>
-              <NavLink to="/cafe/login" className="btn btn-secondary btn-sm">Cafe Login</NavLink>
-              <NavLink to="/admin/login" className="btn btn-ghost btn-sm hide-narrow">Admin</NavLink>
+              <NavLink to="/cafe/login" className="btn btn-secondary btn-sm">{t('nav.cafeLogin')}</NavLink>
+              <NavLink to="/admin/login" className="btn btn-ghost btn-sm hide-narrow">{t('nav.admin')}</NavLink>
             </>
           )}
           <button
@@ -84,15 +86,16 @@ export default function Navbar() {
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="sr-only">{open ? 'Inchide meniul' : 'Deschide meniul'}</span>
+            <span className="sr-only">{open ? t('nav.close') : t('nav.open')}</span>
             <span className="menu-bars" data-open={open ? 'true' : 'false'} />
           </button>
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile">
-          <Links onNavigate={() => setOpen(false)} />
-          {!auth && <NavLink to="/admin/login" className="nav-link" onClick={() => setOpen(false)}>Admin</NavLink>}
+        <nav id="mobile-nav" className="mobile-nav" aria-label={t('nav.mobile')}>
+          <LangSwitch />
+          {links(() => setOpen(false))}
+          {!auth && <NavLink to="/admin/login" className="nav-link" onClick={() => setOpen(false)}>{t('nav.admin')}</NavLink>}
         </nav>
       )}
     </header>

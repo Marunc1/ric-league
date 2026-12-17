@@ -1,13 +1,16 @@
+import { useI18n } from '../I18n';
+
 function won(match, teamId) {
   return Boolean(match.winner_id && teamId && match.winner_id === teamId);
 }
 
 function MatchCard({ match }) {
+  const { t } = useI18n();
   return (
     <article className={`card match-card${match.status === 'live' ? ' is-live' : ''}`}>
       {match.status === 'live' && (
         <div className="kicker-row" style={{ padding: '0.15rem 0.35rem 0.25rem' }}>
-          <span className="badge badge-live"><span className="live-dot" aria-hidden="true" /> Live</span>
+          <span className="badge badge-live"><span className="live-dot" aria-hidden="true" /> {t('common.live')}</span>
         </div>
       )}
       <div className={`match-row${won(match, match.team1_id) ? ' is-winner' : ''}`}>
@@ -24,13 +27,14 @@ function MatchCard({ match }) {
 }
 
 export default function Bracket({ rounds, titleFor }) {
+  const { t } = useI18n();
   const entries = Object.entries(rounds || {});
   if (!entries.length) return null;
 
   return (
     <div>
-      <p className="bracket-hint">Scroll sideways to see the full bracket.</p>
-      <div className="bracket-scroll" tabIndex={0} aria-label="Bracket">
+      <p className="bracket-hint">{t('playoffs.scroll')}</p>
+      <div className="bracket-scroll" tabIndex={0} aria-label={t('playoffs.bracket')}>
         <div className="bracket">
           {entries.map(([round, matches]) => (
             <section key={round} className="bracket-col" aria-label={titleFor(round, matches)}>

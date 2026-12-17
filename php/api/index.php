@@ -16,16 +16,16 @@ try {
     ric_dispatch($method, $path, $body);
 } catch (Throwable $e) {
     error_log('RIC API: ' . $e->getMessage());
-    ric_json(array('error' => 'Eroare server'), 500);
+    ric_fail('server_error', 500);
 }
 
 function ric_dispatch($method, $path, $body) {
     if ($method === 'POST' && $path === '/auth/admin/login') {
-        $username = isset($body['username']) ? $body['username'] : '';
+        $username = isset($body['username']) ? trim($body['username']) : '';
         $password = isset($body['password']) ? $body['password'] : '';
         $admin = ric_one('SELECT * FROM admins WHERE username = ?', array($username));
         if (!$admin || !password_verify($password, $admin['password'])) {
-            ric_json(array('error' => 'Credentiale invalide'), 401);
+            ric_fail('invalid_credentials', 401);
         }
         $token = jwt_encode(array('id' => $admin['id'], 'role' => 'admin'), ric_config()['jwt_secret']);
         ric_json(array('token' => $token, 'username' => $admin['username']), 200);
@@ -38,10 +38,10 @@ function ric_dispatch($method, $path, $body) {
         $email = isset($body['email']) ? trim($body['email']) : '';
         $password = isset($body['password']) ? $body['password'] : '';
         if ($name === '' || $city === '' || $regionId === '' || $email === '' || $password === '') {
-            ric_json(array('error' => 'Campuri obligatorii lipsa'), 400);
+            ric_fail('missing_fields', 400);
         }
         if (ric_one('SELECT id FROM cafes WHERE email = ?', array($email))) {
-            ric_json(array('error' => 'Email deja folosit'), 400);
+            ric_fail('email_taken', 400);
         }
         $id = ric_uuid();
         $slug = ric_slugify($name);
@@ -68,7 +68,7 @@ function ric_dispatch($method, $path, $body) {
         $password = isset($body['password']) ? $body['password'] : '';
         $cafe = ric_one('SELECT * FROM cafes WHERE email = ?', array($email));
         if (!$cafe || !password_verify($password, $cafe['password'])) {
-            ric_json(array('error' => 'Credentiale invalide'), 401);
+            ric_fail('invalid_credentials', 401);
         }
         $token = jwt_encode(array('id' => $cafe['id'], 'role' => 'cafe'), ric_config()['jwt_secret']);
         ric_json(array('token' => $token, 'cafe' => array(
@@ -102,7 +102,7 @@ function ric_dispatch($method, $path, $body) {
             array($m[1])
         );
         if (!$cafe) {
-            ric_json(array('error' => 'Cafe negasita'), 404);
+            ric_fail('cafe_missing', 404);
         }
         $cafe['teams'] = ric_all("SELECT * FROM teams WHERE cafe_id = ? AND status = 'approved'", array($cafe['id']));
         $cafe['players'] = ric_all('SELECT * FROM players WHERE cafe_id = ?', array($cafe['id']));
@@ -122,11 +122,11 @@ function ric_dispatch($method, $path, $body) {
         $captainName = isset($body['captainName']) ? trim($body['captainName']) : '';
         $captainEmail = isset($body['captainEmail']) ? trim($body['captainEmail']) : '';
         if ($name === '' || $captainName === '' || $captainEmail === '') {
-            ric_json(array('error' => 'Campuri obligatorii lipsa'), 400);
+            ric_fail('missing_fields', 400);
         }
         $cafe = ric_one('SELECT * FROM cafes WHERE id = ?', array($auth['id']));
         if (!$cafe) {
-            ric_json(array('error' => 'Cafe negasita'), 404);
+            ric_fail('cafe_missing', 404);
         }
         $id = ric_uuid();
         $slug = ric_slugify($name);
@@ -190,7 +190,7 @@ function ric_dispatch($method, $path, $body) {
             array($m[1])
         );
         if (!$team) {
-            ric_json(array('error' => 'Echipa negasita'), 404);
+            ric_fail('team_missing', 404);
         }
         $team['roster'] = ric_all('SELECT * FROM players WHERE team_id = ? ORDER BY role', array($team['id']));
         $team['recent_matches'] = ric_all(
@@ -244,7 +244,7 @@ function ric_dispatch($method, $path, $body) {
             array($m[1])
         );
         if (!$player) {
-            ric_json(array('error' => 'Jucator negasit'), 404);
+            ric_fail('player_missing', 404);
         }
         $player['match_history'] = ric_all(
             'SELECT m.*, t1.name AS team1_name, t2.name AS team2_name
@@ -306,11 +306,11 @@ function ric_dispatch($method, $path, $body) {
         ric_require_role('admin');
         $stage = ric_one('SELECT * FROM tournament_stages WHERE id = ?', array($m[1]));
         if (!$stage) {
-            ric_json(array('error' => 'Stage negasit'), 404);
+            ric_fail('stage_missing', 404);
         }
         $approved = ric_all("SELECT id FROM teams WHERE status = 'approved' ORDER BY RAND()");
         if (count($approved) < 2) {
-            ric_json(array('error' => 'Echipe insuficiente'), 400);
+            ric_fail('not_enough_teams', 400);
         }
         $pdo = ric_db();
         $pdo->beginTransaction();
@@ -376,7 +376,7 @@ function ric_dispatch($method, $path, $body) {
         ric_require_role('admin');
         $match = ric_one('SELECT * FROM matches WHERE id = ?', array($m[1]));
         if (!$match) {
-            ric_json(array('error' => 'Meci negasit'), 404);
+            ric_fail('match_missing', 404);
         }
         ric_exec("UPDATE matches SET status = 'live' WHERE id = ?", array($m[1]));
         ric_json(array('success' => true), 200);
@@ -386,7 +386,7 @@ function ric_dispatch($method, $path, $body) {
         ric_require_role('admin');
         $match = ric_one('SELECT * FROM matches WHERE id = ?', array($m[1]));
         if (!$match) {
-            ric_json(array('error' => 'Meci negasit'), 404);
+            ric_fail('match_missing', 404);
         }
         $s1 = isset($body['team1Score']) ? (int)$body['team1Score'] : 0;
         $s2 = isset($body['team2Score']) ? (int)$body['team2Score'] : 0;
@@ -416,7 +416,7 @@ function ric_dispatch($method, $path, $body) {
     if ($method === 'GET' && preg_match('#^/bracket/([^/]+)$#', $path, $m)) {
         $stage = ric_one('SELECT * FROM tournament_stages WHERE id = ?', array($m[1]));
         if (!$stage) {
-            ric_json(array('error' => 'Stage negasit'), 404);
+            ric_fail('stage_missing', 404);
         }
         $matches = ric_all(
             'SELECT m.*, t1.name AS team1_name, t2.name AS team2_name
@@ -560,5 +560,5 @@ function ric_dispatch($method, $path, $body) {
         ), 200);
     }
 
-    ric_json(array('error' => 'Negasit'), 404);
+    ric_fail('not_found', 404);
 }
