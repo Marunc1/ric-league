@@ -9,11 +9,20 @@ export default function Finals() {
   const [bracket, setBracket] = useState(null);
 
   useEffect(() => {
-    api.info().then(setInfo).catch(() => {});
-    api.stages.list().then(stages => {
-      const final = stages.find(s => s.type === 'finals');
-      if (final) api.bracket(final.id).then(setBracket).catch(() => {});
-    }).catch(() => {});
+    let cancel = false;
+    (async () => {
+      try {
+        const nextInfo = await api.info();
+        if (cancel) return;
+        setInfo(nextInfo);
+        const stages = await api.stages.list();
+        const final = stages.find(s => s.type === 'finals');
+        if (!final || cancel) return;
+        const nextBracket = await api.bracket(final.id);
+        if (!cancel) setBracket(nextBracket);
+      } catch { /* finals copy still renders without a bracket */ }
+    })();
+    return () => { cancel = true; };
   }, []);
 
   const titleFor = (round) => (round === '1' ? t('finals.sf') : t('finals.gf'));

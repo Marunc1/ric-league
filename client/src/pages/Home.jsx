@@ -12,9 +12,18 @@ export default function Home() {
   const [news, setNews] = useState([]);
 
   useEffect(() => {
-    api.stats().then(setStats).catch(() => {});
-    api.info().then(setInfo).catch(() => {});
-    api.news.list().then(d => setNews(d.slice(0, 3))).catch(() => {});
+    let cancel = false;
+    (async () => {
+      try {
+        const nextStats = await api.stats();
+        if (cancel) return;
+        setStats(nextStats);
+        if (nextStats && nextStats.tournament) setInfo(nextStats.tournament);
+        const nextNews = await api.news.list();
+        if (!cancel) setNews(nextNews.slice(0, 3));
+      } catch { /* retried in the API helper; the page keeps its empty state */ }
+    })();
+    return () => { cancel = true; };
   }, []);
 
   const name = info?.name || 'RIC League';

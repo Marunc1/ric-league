@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../App';
@@ -41,43 +41,80 @@ export default function AdminDashboard() {
   const [matches, setMatches] = useState([]);
   const [newsList, setNewsList] = useState([]);
   const [error, setError] = useState('');
+  const loadSeq = useRef(0);
+
+  const loadTab = useCallback(async (name) => {
+    const seq = loadSeq.current + 1;
+    loadSeq.current = seq;
+    setError('');
+    try {
+      if (name === 'overview' || name === 'settings') {
+        const nextStats = await api.stats();
+        if (seq !== loadSeq.current) return;
+        setStats(nextStats);
+        if (name === 'overview') {
+          const nextTeams = await api.teams.list({});
+          if (seq !== loadSeq.current) return;
+          setTeams(nextTeams);
+        }
+      } else if (name === 'cafes') {
+        const next = await api.cafes.list();
+        if (seq !== loadSeq.current) return;
+        setCafes(next);
+      } else if (name === 'teams') {
+        const next = await api.teams.list({});
+        if (seq !== loadSeq.current) return;
+        setTeams(next);
+      } else if (name === 'players') {
+        const next = await api.players.list();
+        if (seq !== loadSeq.current) return;
+        setPlayers(next);
+      } else if (name === 'stages') {
+        const next = await api.stages.list();
+        if (seq !== loadSeq.current) return;
+        setStages(next);
+      } else if (name === 'matches') {
+        const next = await api.matches.list({});
+        if (seq !== loadSeq.current) return;
+        setMatches(next);
+      } else if (name === 'news') {
+        const next = await api.news.list();
+        if (seq !== loadSeq.current) return;
+        setNewsList(next);
+      }
+    } catch (err) {
+      if (seq === loadSeq.current) setError(err.message);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!auth || auth.role !== 'admin') { navigate('/admin/login'); return; }
-    connectSocket(); loadAll();
-    socket.on('team:registered', loadAll);
-    return () => { socket.off('team:registered'); };
-  }, [auth]);
+    if (!auth || auth.role !== 'admin') { navigate('/admin/login'); return undefined; }
+    connectSocket();
+    loadTab(tab);
+    const onRegistered = () => { loadTab(tab); };
+    socket.on('team:registered', onRegistered);
+    return () => { socket.off('team:registered', onRegistered); };
+  }, [auth, tab, loadTab, navigate]);
 
-  const loadAll = async () => {
-    try {
-      const [s, c, t, p, st, m, n] = await Promise.all([
-        api.stats(), api.cafes.list(), api.teams.list({}), api.players.list(),
-        api.stages.list(), api.matches.list({}), api.news.list()
-      ]);
-      setStats(s); setCafes(c); setTeams(t); setPlayers(p); setStages(st); setMatches(m); setNewsList(n);
-    } catch (err) { setError(err.message); }
-  };
-
-  const approve = async (id) => { await api.teams.updateStatus(id, 'approved'); loadAll(); };
-  const reject = async (id) => { await api.teams.updateStatus(id, 'rejected'); loadAll(); };
-  const toggleCafe = async (id) => { await api.cafes.toggle(id); loadAll(); };
-  const startMatch = async (id) => { await api.matches.start(id); loadAll(); };
-  const saveScore = async (id, s1, s2) => { await api.matches.score(id, s1, s2); loadAll(); };
-  const activateStage = async (id) => { await api.stages.activate(id); loadAll(); };
-  const genBracket = async (id) => { await api.stages.generateBracket(id); loadAll(); };
+  const approve = async (id) => { await api.teams.updateStatus(id, 'approved'); loadTab(tab); };
+  const reject = async (id) => { await api.teams.updateStatus(id, 'rejected'); loadTab(tab); };
+  const toggleCafe = async (id) => { await api.cafes.toggle(id); loadTab(tab); };
+  const startMatch = async (id) => { await api.matches.start(id); loadTab(tab); };
+  const saveScore = async (id, s1, s2) => { await api.matches.score(id, s1, s2); loadTab(tab); };
+  const activateStage = async (id) => { await api.stages.activate(id); loadTab(tab); };
+  const genBracket = async (id) => { await api.stages.generateBracket(id); loadTab(tab); };
 
   const addNews = async (title, content) => {
     if (!title || !content) return;
-    await api.news.create({ title, content }); loadAll();
+    await api.news.create({ title, content }); loadTab(tab);
   };
 
   const addSchedule = async (event_name, event_type, city, date, time) => {
     if (!event_name || !date) return;
-    await api.schedule.create({ event_name, event_type, city, date, time }); loadAll();
+    await api.schedule.create({ event_name, event_type, city, date, time }); loadTab(tab);
   };
 
-  const updateInfo = async (key, value) => { await api.updateInfo({ [key]: value }); loadAll(); };
+  const updateInfo = async (key, value) => { await api.updateInfo({ [key]: value }); loadTab(tab); };
 
   if (!auth || auth.role !== 'admin') return null;
 
@@ -90,7 +127,7 @@ export default function AdminDashboard() {
           <p className="eyebrow">{t('admin.ops')}</p>
           <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', textTransform: 'uppercase' }} className="gold">{t('admin.dash')}</h1>
         </div>
-        <button type="button" onClick={loadAll} className="btn btn-secondary btn-sm">{t('common.refresh')}</button>
+        <button type="button" onClick={() => loadTab(tab)} className="btn btn-secondary btn-sm">{t('common.refresh')}</button>
       </div>
       {error && <div className="alert alert-error" role="alert">{error}</div>}
 
@@ -160,7 +197,7 @@ export default function AdminDashboard() {
                         <div className="inline-actions">
                           {st === 'pending' && <button type="button" onClick={() => approve(team.id)} className="btn btn-sm" style={{ background: 'rgb(var(--win-rgb) / 0.16)', color: 'var(--color-win)' }}>{t('admin.approve')}</button>}
                           {st === 'pending' && <button type="button" onClick={() => reject(team.id)} className="btn btn-sm" style={{ background: 'rgb(var(--loss-rgb) / 0.16)', color: 'var(--color-loss)' }}>{t('admin.reject')}</button>}
-                          {st === 'approved' && <button type="button" onClick={() => api.teams.updateStatus(team.id, 'disqualified').then(loadAll)} className="btn btn-sm" style={{ background: 'rgb(var(--loss-rgb) / 0.16)', color: 'var(--color-loss)' }}>{t('status.disqualified')}</button>}
+                          {st === 'approved' && <button type="button" onClick={() => api.teams.updateStatus(team.id, 'disqualified').then(() => loadTab(tab))} className="btn btn-sm" style={{ background: 'rgb(var(--loss-rgb) / 0.16)', color: 'var(--color-loss)' }}>{t('status.disqualified')}</button>}
                         </div>
                       </article>
                     ))}
@@ -205,7 +242,7 @@ export default function AdminDashboard() {
           <div className="stack">
             <section className="card card-pad-lg">
               <h2 style={{ fontSize: '1.15rem', textTransform: 'uppercase', marginBottom: '0.8rem' }}>{t('admin.createStage')}</h2>
-              <CreateStageForm onCreate={async (n, stageType, o) => { await api.stages.create({ name: n, type: stageType, stageOrder: o }); loadAll(); }} />
+              <CreateStageForm onCreate={async (n, stageType, o) => { await api.stages.create({ name: n, type: stageType, stageOrder: o }); loadTab(tab); }} />
             </section>
             {stages.map(s => (
               <article key={s.id} className="card card-pad roster-link">

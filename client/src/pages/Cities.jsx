@@ -10,8 +10,17 @@ export default function Cities() {
   const [cafes, setCafes] = useState([]);
 
   useEffect(() => {
-    api.regions().then(setRegions).catch(() => {});
-    api.cafes.list().then(setCafes).catch(() => {});
+    let cancel = false;
+    (async () => {
+      try {
+        const nextRegions = await api.regions();
+        if (cancel) return;
+        setRegions(nextRegions);
+        const nextCafes = await api.cafes.list();
+        if (!cancel) setCafes(nextCafes);
+      } catch { /* empty lists stay on screen */ }
+    })();
+    return () => { cancel = true; };
   }, []);
 
   const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

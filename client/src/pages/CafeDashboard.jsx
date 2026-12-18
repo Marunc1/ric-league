@@ -21,8 +21,17 @@ export default function CafeDashboard() {
 
   useEffect(() => {
     if (!auth || auth.role !== 'cafe') { navigate('/cafe/login'); return; }
-    api.teams.list({ cafe_id: auth.cafe.id }).then(setTeams).catch(() => {});
-    api.info().then(setInfo).catch(() => {});
+    let cancel = false;
+    (async () => {
+      try {
+        const nextTeams = await api.teams.list({ cafe_id: auth.cafe.id });
+        if (cancel) return;
+        setTeams(nextTeams);
+        const nextInfo = await api.info();
+        if (!cancel) setInfo(nextInfo);
+      } catch (err) { if (!cancel) setError(err.message); }
+    })();
+    return () => { cancel = true; };
   }, [auth]);
 
   const createTeam = async (e) => {
