@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { createContext, useContext, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import Home from './pages/Home';
 import News from './pages/News';
 import Schedule from './pages/Schedule';
@@ -20,11 +21,15 @@ import CafeRegister from './pages/CafeRegister';
 import CafeDashboard from './pages/CafeDashboard';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import CookiePolicy from './pages/CookiePolicy';
+import CookieBanner from './components/CookieBanner';
+import { useI18n } from './I18n';
 
 export const AuthContext = createContext(null);
 export function useAuth() { return useContext(AuthContext); }
 
 export default function App() {
+  const { t } = useI18n();
   const [auth, setAuth] = useState(null);
 
   useEffect(() => {
@@ -37,9 +42,10 @@ export default function App() {
 
   return (
     <AuthContext.Provider value={{ auth, login, logout }}>
-      <div className="min-h-screen bg-ric-bg">
+      <div className="site">
+        <a className="skip-link" href="#main">{t('skip')}</a>
         <Navbar />
-        <main className="max-w-7xl mx-auto px-4 py-6">
+        <main id="main" className="site-main">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/news" element={<News />} />
@@ -60,8 +66,11 @@ export default function App() {
             <Route path="/cafe/dashboard" element={<CafeDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/cookies" element={<CookiePolicy />} />
           </Routes>
         </main>
+        <Footer />
+        <CookieBanner />
       </div>
     </AuthContext.Provider>
   );

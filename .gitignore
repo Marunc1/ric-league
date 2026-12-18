@@ -2,6 +2,9 @@ node_modules/
 dist/
 .env
 .env.local
+php/private/config.php
+php/private/config.php.tmp
+php/private/installed.lock
 *.log
 *.db
 *.db-shm

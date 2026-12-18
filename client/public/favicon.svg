@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#C89B3C"/>
-      <stop offset="100%" style="stop-color:#0A97B0"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="12" fill="#010A13"/>
-  <text x="32" y="38" text-anchor="middle" fill="url(#g)" font-size="22" font-weight="900" font-family="sans-serif">RIC</text>
-  <text x="32" y="54" text-anchor="middle" fill="#666" font-size="8" font-weight="600" font-family="sans-serif">LEAGUE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 244">
+  <!--
+    Flat RIC mark for small sizes. Colors match client/src/theme.css:
+    navy #070B12, gold #F0C14B, cyan #7AD7FF.
+    Strokes are a little heavier than the on-site logo so the rings survive at 16–32px.
+  -->
+  <rect width="240" height="244" rx="40" fill="#FFFFFF"/>
+  <polygon points="120.00,36.00 194.48,79.00 194.48,165.00 120.00,208.00 45.52,165.00 45.52,79.00" fill="none" stroke="#F0C14B" stroke-width="9" stroke-linejoin="miter"/>
+  <polygon points="120.00,46.00 185.82,84.00 185.82,160.00 120.00,198.00 54.18,160.00 54.18,84.00" fill="none" stroke="#7AD7FF" stroke-width="2.6" stroke-linejoin="miter"/>
+  <g transform="translate(56.4 68) scale(0.325)">
+    <path fill="#070B12" fill-rule="evenodd" d="M374 188L309 188L239 252L239 305Z M66 74L30 74L30 254L66 220Z M221 19L185 52L184 193L186 199L221 238Z M383 9L279 9L239 50L239 232L276 197L276 67L295 48L344 48Z M9 9L48 48L111 48L130 66L130 91L81 134L81 162L221 320L220 261L121 150L167 110L167 49L127 9Z"/>
+  </g>
 </svg>

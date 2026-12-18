@@ -1,50 +1,67 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useI18n } from '../I18n';
+import { formatNumber } from '../i18n';
 
 export default function Standings() {
+  const { t, lang } = useI18n();
   const [standings, setStandings] = useState([]);
 
   useEffect(() => { api.standings().then(setStandings).catch(() => {}); }, []);
 
   return (
-    <div className="animate-slide-up">
-      <div className="text-center mb-6">
-        <h1 className="text-3xl font-black text-ric-gold mb-2">Standings</h1>
-        <p className="text-gray-500">Season {new Date().getFullYear()}</p>
-      </div>
-      <div className="bg-ric-card border border-ric-border rounded-2xl overflow-hidden">
-        <table className="w-full text-sm">
+    <div className="rise">
+      <header className="page-header">
+        <p className="eyebrow">{t('common.season', { n: new Date().getFullYear() })}</p>
+        <h1 className="page-title">{t('standings.title')}</h1>
+        <p className="page-subtitle">{t('standings.sub')}</p>
+      </header>
+      <div className="card table-wrap">
+        <table className="data-table">
+          <caption className="sr-only">{t('standings.caption')}</caption>
           <thead>
-            <tr className="text-gray-500 text-xs border-b border-ric-border">
-              <th className="text-left py-3 px-4">#</th>
-              <th className="text-left py-3">Team</th>
-              <th className="text-left py-3 hidden md:table-cell">City</th>
-              <th className="text-center py-3">W</th>
-              <th className="text-center py-3">L</th>
-              <th className="text-center py-3">Pts</th>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{t('standings.team')}</th>
+              <th scope="col" className="hide-sm">{t('standings.city')}</th>
+              <th scope="col" className="num">{t('common.w')}</th>
+              <th scope="col" className="num">{t('common.l')}</th>
+              <th scope="col" className="hide-sm">{t('common.winrate')}</th>
+              <th scope="col" className="num">{t('common.pts')}</th>
             </tr>
           </thead>
           <tbody>
-            {standings.map((t, i) => {
-              const wr = t.wins + t.losses > 0 ? Math.round((t.wins / (t.wins + t.losses)) * 100) : 0;
+            {standings.map((row, i) => {
+              const wr = row.wins + row.losses > 0 ? Math.round((row.wins / (row.wins + row.losses)) * 100) : 0;
               return (
-                <tr key={t.id} className={`border-b border-ric-border/30 hover:bg-ric-bg/50 transition ${i < 3 ? 'bg-ric-gold/5' : ''}`}>
-                  <td className="py-3 px-4 font-bold text-gray-500">{i + 1}</td>
-                  <td className="py-3">
-                    <Link to={`/teams/${t.slug}`} className="font-bold hover:text-ric-gold transition">{t.name}</Link>
-                    <div className="text-[10px] text-gray-500">{t.cafe_name}</div>
+                <tr key={row.id} className={i < 3 ? 'is-podium' : undefined}>
+                  <td><span className={`rank rank-${i < 3 ? i + 1 : 'n'}`}>{formatNumber(i + 1, lang)}</span></td>
+                  <td>
+                    <div className="team-cell">
+                      <span className="mono" aria-hidden="true">{row.name.slice(0, 2).toUpperCase()}</span>
+                      <div>
+                        <Link to={`/teams/${row.slug}`} className="entity-link">{row.name}</Link>
+                        <small className="sub">{row.cafe_name}</small>
+                      </div>
+                    </div>
                   </td>
-                  <td className="py-3 text-gray-400 hidden md:table-cell">{t.city}</td>
-                  <td className="text-center py-3 text-green-400 font-bold">{t.wins}</td>
-                  <td className="text-center py-3 text-red-400">{t.losses}</td>
-                  <td className="text-center py-3 font-black text-ric-gold">{t.points}</td>
+                  <td className="secondary hide-sm">{row.city}</td>
+                  <td className="num win">{formatNumber(row.wins, lang)}</td>
+                  <td className="num loss">{formatNumber(row.losses, lang)}</td>
+                  <td className="hide-sm">
+                    <div className="wr" aria-label={t('standings.wr', { n: formatNumber(wr, lang) })}>
+                      <span className="wr-track"><span className="wr-bar" style={{ width: `${wr}%` }} /></span>
+                      <span>{formatNumber(wr, lang)}%</span>
+                    </div>
+                  </td>
+                  <td className="pts">{formatNumber(row.points, lang)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {standings.length === 0 && <div className="p-12 text-center text-gray-500">No standings yet.</div>}
+        {standings.length === 0 && <div className="empty">{t('standings.empty')}</div>}
       </div>
     </div>
   );

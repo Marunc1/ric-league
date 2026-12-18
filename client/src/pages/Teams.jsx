@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useI18n } from '../I18n';
 
 export default function Teams() {
+  const { t } = useI18n();
   const [teams, setTeams] = useState([]);
   const [search, setSearch] = useState('');
 
@@ -15,35 +17,36 @@ export default function Teams() {
   );
 
   return (
-    <div className="animate-slide-up">
-      <div className="text-center mb-6">
-        <h1 className="text-3xl font-black text-ric-gold mb-2">Teams</h1>
-        <p className="text-gray-500">{teams.length} registered teams</p>
+    <div className="rise">
+      <header className="page-header">
+        <p className="eyebrow">{t('teams.registered', { n: teams.length })}</p>
+        <h1 className="page-title">{t('teams.title')}</h1>
+        <p className="page-subtitle">{t('teams.sub')}</p>
+      </header>
+      <div className="toolbar">
+        <label className="sr-only" htmlFor="team-search">{t('teams.search')}</label>
+        <input id="team-search" type="search" placeholder={t('teams.search')} value={search} onChange={e => setSearch(e.target.value)} className="input search-input" />
       </div>
-      <input type="text" placeholder="Search teams..." value={search} onChange={e => setSearch(e.target.value)}
-        className="w-full max-w-md mx-auto block mb-6 bg-ric-card border border-ric-border rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-ric-gold" />
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map(t => (
-          <Link key={t.id} to={`/teams/${t.slug}`} className="bg-ric-card border border-ric-border rounded-xl p-5 hover:border-ric-gold/50 transition block">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-ric-gold/20 to-ric-blue/20 flex items-center justify-center font-bold text-ric-gold text-xs">
-                {t.name.slice(0, 2).toUpperCase()}
-              </div>
+      <div className="directory">
+        {filtered.map(team => (
+          <Link key={team.id} to={`/teams/${team.slug}`} className="card card-pad card-interactive">
+            <div className="identity">
+              <span className="mono" aria-hidden="true">{team.name.slice(0, 2).toUpperCase()}</span>
               <div>
-                <div className="font-bold">{t.name}</div>
-                <div className="text-xs text-gray-500">{t.city}</div>
+                <h2 style={{ fontSize: '1.15rem', textTransform: 'none' }}>{team.name}</h2>
+                <p className="muted" style={{ fontSize: '0.9rem' }}>{team.city}</p>
               </div>
             </div>
-            <div className="text-xs text-gray-500">Cafe: {t.cafe_name}</div>
-            <div className="flex gap-4 mt-3 text-xs">
-              <span className="text-green-400">{t.wins}W</span>
-              <span className="text-red-400">{t.losses}L</span>
-              <span className="text-gray-500">{t.points}pts</span>
+            <p className="secondary" style={{ marginTop: '0.75rem', fontSize: '0.92rem' }}>{t('teams.cafe')}: {team.cafe_name}</p>
+            <div className="record mt-sm">
+              <span className="win">{team.wins}{t('common.w')}</span>
+              <span className="loss">{team.losses}{t('common.l')}</span>
+              <span className="gold">{team.points} {t('common.pts')}</span>
             </div>
           </Link>
         ))}
       </div>
-      {filtered.length === 0 && <div className="bg-ric-card border border-ric-border rounded-xl p-12 text-center text-gray-500">No teams found.</div>}
+      {filtered.length === 0 && <div className="card empty">{t('teams.empty')}</div>}
     </div>
   );
 }

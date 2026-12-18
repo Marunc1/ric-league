@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../App';
+import { useI18n } from '../I18n';
 
 export default function CafeLogin() {
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,16 +20,24 @@ export default function CafeLogin() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-12 animate-slide-up">
-      <div className="bg-ric-card border border-ric-border rounded-xl p-8">
-        <h1 className="text-2xl font-bold text-center mb-6">Cafe Login</h1>
-        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg p-3 mb-4">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div><label className="block text-sm text-gray-400 mb-1">Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-ric-gold" required /></div>
-          <div><label className="block text-sm text-gray-400 mb-1">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-ric-bg border border-ric-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-ric-gold" required /></div>
-          <button type="submit" disabled={loading} className="w-full py-3 bg-gradient-to-r from-ric-gold to-ric-darkGold text-black font-bold rounded-lg hover:opacity-90 transition disabled:opacity-50">{loading ? 'Connecting...' : 'Login'}</button>
+    <div className="auth-shell rise">
+      <div className="card card-pad-lg">
+        <p className="eyebrow center">{t('auth.partner')}</p>
+        <h1>{t('auth.cafeTitle')}</h1>
+        <p className="auth-lead">{t('auth.cafeLead')}</p>
+        {error && <div className="alert alert-error" role="alert">{error}</div>}
+        <form onSubmit={handleSubmit} className="form-grid">
+          <div className="field">
+            <label className="field-label" htmlFor="cafe-email">{t('auth.email')}</label>
+            <input id="cafe-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="input" required />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="cafe-password">{t('auth.password')}</label>
+            <input id="cafe-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className="input" required />
+          </div>
+          <button type="submit" disabled={loading} className="btn btn-primary">{loading ? t('auth.connecting') : t('auth.login')}</button>
         </form>
-        <p className="text-center text-sm text-gray-500 mt-4">No account? <Link to="/cafe/register" className="text-ric-gold hover:underline">Register your cafe</Link></p>
+        <p className="center secondary mt-md">{t('auth.noAccount')} <Link to="/cafe/register" className="text-link">{t('auth.registerLink')}</Link></p>
       </div>
     </div>
   );

@@ -1,13 +1,98 @@
-const API_BASE = '/api';
+import { detectLang, localizeError, translate } from './i18n';
 
-async function request(path, options = {}) {
+const API_BASE = '/api';
+const BACKOFF_MS = [600, 1200, 2400];
+const MAX_IN_FLIGHT = 2;
+
+let inFlight = 0;
+const waiters = [];
+
+function sleep(ms) {
+  return new Promise((resolve) => { setTimeout(resolve, ms); });
+}
+
+function busyMessage() {
+  return translate(detectLang(), 'error.busy');
+}
+
+function retryDelay(res, attempt) {
+  const header = res && res.headers ? res.headers.get('Retry-After') : '';
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+    const when = Date.parse(header);
+    if (!Number.isNaN(when)) return Math.max(0, when - Date.now());
+  }
+  return BACKOFF_MS[attempt] || BACKOFF_MS[BACKOFF_MS.length - 1];
+}
+
+function schedule(task) {
+  return new Promise((resolve, reject) => {
+    const start = () => {
+      inFlight += 1;
+      task().then(resolve, reject).finally(() => {
+        inFlight -= 1;
+        const next = waiters.shift();
+        if (next) next();
+      });
+    };
+    if (inFlight < MAX_IN_FLIGHT) start();
+    else waiters.push(start);
+  });
+}
+
+async function readJson(res) {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+async function once(path, options) {
   const token = localStorage.getItem('token');
-  const headers = { 'Content-Type': 'application/json', ...options.headers };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Eroare');
-  return data;
+  const data = await readJson(res);
+  return { res, data };
+}
+
+async function attempt(path, options) {
+  let lastStatus = 0;
+  for (let attemptNo = 0; attemptNo < BACKOFF_MS.length; attemptNo += 1) {
+    let res;
+    let data;
+    try {
+      ({ res, data } = await once(path, options));
+    } catch {
+      lastStatus = 0;
+      if (attemptNo < BACKOFF_MS.length - 1) {
+        await sleep(BACKOFF_MS[attemptNo]);
+        continue;
+      }
+      throw new Error(busyMessage());
+    }
+    lastStatus = res.status;
+    if (res.status === 429 || res.status === 503) {
+      if (attemptNo < BACKOFF_MS.length - 1) {
+        await sleep(retryDelay(res, attemptNo));
+        continue;
+      }
+      throw new Error(busyMessage());
+    }
+    if (data === null) throw new Error(busyMessage());
+    if (!res.ok) throw new Error(localizeError(data, detectLang()));
+    return data;
+  }
+  if (lastStatus === 429 || lastStatus === 503) throw new Error(busyMessage());
+  throw new Error(busyMessage());
+}
+
+function request(path, options = {}) {
+  return schedule(() => attempt(path, options));
 }
 
 export const api = {
