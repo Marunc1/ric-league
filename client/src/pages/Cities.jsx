@@ -69,7 +69,7 @@ export default function Cities() {
         </div>
       </section>
 
-      <div className="center mt-md">
+      <div className="mt-md">
         <Link to="/cafe/register" className="btn btn-primary">{t('cities.register')}</Link>
       </div>
     </div>

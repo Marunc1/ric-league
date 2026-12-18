@@ -60,7 +60,7 @@ export default function Finals() {
 
       {bracket && Object.keys(bracket.rounds).length > 0 && (
         <section>
-          <h2 className="center" style={{ fontSize: '1.6rem', textTransform: 'uppercase', marginBottom: '1rem' }}>{t('finals.bracket')}</h2>
+          <h2 style={{ fontSize: '1.6rem', textTransform: 'uppercase', marginBottom: '1rem' }}>{t('finals.bracket')}</h2>
           <Bracket rounds={bracket.rounds} titleFor={titleFor} />
         </section>
       )}

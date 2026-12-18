@@ -93,11 +93,11 @@
   --space-16: 4rem;
 
   /* --- Shape --- */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.35rem;
-  --radius-pill: 999px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-pill: 2px;
 
   /* --- Layout --- */
   --header-height: 4.25rem;
@@ -109,8 +109,8 @@
   --duration: 180ms;
 
   /* --- Elevation --- */
-  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.35);
-  --shadow-gold: 0 10px 30px rgba(240, 193, 75, 0.12);
+  --shadow-card: none;
+  --shadow-gold: none;
 }
 
 @media (min-width: 768px) {

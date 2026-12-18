@@ -40,7 +40,7 @@ export default function Players() {
           ))}
         </div>
       </div>
-      <div className="panel-grid cols-3-lg cols-2">
+      <div className="directory">
         {filtered.map(p => (
           <Link key={p.id} to={`/players/${p.id}`} className="card card-pad card-interactive">
             <div className="roster-link">

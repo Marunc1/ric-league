@@ -41,7 +41,7 @@ export default function Playoffs() {
         <p className="page-subtitle">{t('playoffs.sub')}</p>
       </header>
 
-      <div className="segmented" role="group" aria-label={t('playoffs.stages')} style={{ width: 'fit-content', margin: '0 auto 1.5rem' }}>
+      <div className="segmented" role="group" aria-label={t('playoffs.stages')} style={{ width: 'fit-content', margin: '0 0 1.5rem' }}>
         {visible.map(s => (
           <button key={s.id} type="button" aria-pressed={activeStage === s.id} onClick={() => loadBracket(s.id)}>
             {s.name}

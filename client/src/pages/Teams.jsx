@@ -27,7 +27,7 @@ export default function Teams() {
         <label className="sr-only" htmlFor="team-search">{t('teams.search')}</label>
         <input id="team-search" type="search" placeholder={t('teams.search')} value={search} onChange={e => setSearch(e.target.value)} className="input search-input" />
       </div>
-      <div className="panel-grid cols-3-lg cols-2">
+      <div className="directory">
         {filtered.map(team => (
           <Link key={team.id} to={`/teams/${team.slug}`} className="card card-pad card-interactive">
             <div className="identity">

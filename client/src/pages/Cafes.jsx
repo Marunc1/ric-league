@@ -35,7 +35,7 @@ export default function Cafes() {
         />
       </div>
 
-      <div className="panel-grid cols-3-lg cols-2">
+      <div className="directory">
         {filtered.map(c => (
           <Link key={c.id} to={`/cafes/${c.slug}`} className="card card-pad card-interactive">
             <div className="identity">
@@ -46,12 +46,12 @@ export default function Cafes() {
               </div>
             </div>
             <div className="mini-stats">
-              <div className="mini-stat"><strong className="stat-cyan" style={{ color: 'var(--color-cyan)' }}>{c.capacity}</strong><span>{t('common.pcs')}</span></div>
-              <div className="mini-stat"><strong style={{ color: 'var(--color-gold)' }}>{c.team_count || 0}</strong><span>{t('common.teams')}</span></div>
-              <div className="mini-stat"><strong style={{ color: 'var(--color-violet)' }}>{c.player_count || 0}</strong><span>{t('common.players')}</span></div>
+              <div className="mini-stat"><strong>{c.capacity}</strong><span>{t('common.pcs')}</span></div>
+              <div className="mini-stat"><strong>{c.team_count || 0}</strong><span>{t('common.teams')}</span></div>
+              <div className="mini-stat"><strong>{c.player_count || 0}</strong><span>{t('common.players')}</span></div>
             </div>
             {c.is_official_venue ? (
-              <div className="kicker-row" style={{ justifyContent: 'center' }}>
+              <div className="kicker-row">
                 <span className="badge badge-gold">{t('common.official')}</span>
               </div>
             ) : null}

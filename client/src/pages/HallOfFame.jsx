@@ -2,12 +2,6 @@ import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { useI18n } from '../I18n';
 
-const AWARD_ICONS = {
-  'Champion': '🏆', 'MVP': '⭐', 'Best Coach': '🎯', 'Best Rookie': '🌟',
-  'Most Improved': '📈', 'Best Support Player': '🛡️', 'Best ADC Player': '🎯',
-  'Best Jungler': '🌿', 'Best Mid Laner': '⚡', 'Best Top Laner': '⚔️',
-};
-
 export default function HallOfFame() {
   const { t } = useI18n();
   const [awards, setAwards] = useState([]);
@@ -26,7 +20,7 @@ export default function HallOfFame() {
   const filtered = season ? awards.filter(a => String(a.season) === season) : awards;
 
   return (
-    <div className="rise">
+    <div>
       <header className="page-header">
         <p className="eyebrow">{t('hof.eyebrow')}</p>
         <h1 className="page-title">{t('hof.title')}</h1>
@@ -34,7 +28,7 @@ export default function HallOfFame() {
       </header>
 
       {seasons.length > 0 && (
-        <div className="segmented" role="group" aria-label={t('hof.seasons')} style={{ width: 'fit-content', margin: '0 auto 1.5rem' }}>
+        <div className="segmented" role="group" aria-label={t('hof.seasons')} style={{ width: 'fit-content', margin: '0 0 1.5rem' }}>
           {seasons.map(s => (
             <button key={s} type="button" aria-pressed={season === String(s)} onClick={() => setSeason(String(s))}>
               {t('common.season', { n: s })}
@@ -45,22 +39,33 @@ export default function HallOfFame() {
 
       {filtered.length === 0 && <div className="card empty">{t('hof.empty')}</div>}
 
-      <div className="panel-grid cols-3-lg cols-2">
-        {filtered.map(a => (
-          <article key={a.id} className="card card-pad card-interactive" style={{ cursor: 'default' }}>
-            <div className="identity">
-              <span className="award-icon" aria-hidden="true">{AWARD_ICONS[a.award] || '🏅'}</span>
-              <div>
-                <h2 className="gold" style={{ fontSize: '1.2rem', textTransform: 'none' }}>{a.award}</h2>
-                <p className="muted" style={{ fontSize: '0.85rem' }}>{t('common.season', { n: a.season })}</p>
-              </div>
-            </div>
-            {a.team_name && <p style={{ marginTop: '0.8rem', fontWeight: 700 }}>{a.team_name}</p>}
-            {a.summoner_name && <p style={{ marginTop: '0.35rem', fontWeight: 700 }}>{a.summoner_name}</p>}
-            {a.description && <p className="secondary" style={{ marginTop: '0.35rem', fontSize: '0.92rem' }}>{a.description}</p>}
-          </article>
-        ))}
-      </div>
+      {filtered.length > 0 && (
+        <div className="card table-wrap">
+          <table className="data-table">
+            <caption className="sr-only">{t('hof.title')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('player.awards')}</th>
+                <th scope="col">{t('standings.team')}</th>
+                <th scope="col">{t('hof.seasons')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(a => (
+                <tr key={a.id}>
+                  <td>{a.award}</td>
+                  <td>
+                    <div style={{ fontWeight: 700 }}>{a.team_name || a.summoner_name || '—'}</div>
+                    {a.team_name && a.summoner_name ? <div className="sub">{a.summoner_name}</div> : null}
+                    {a.description ? <div className="sub">{a.description}</div> : null}
+                  </td>
+                  <td className="num">{a.season}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
